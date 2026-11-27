@@ -1,4 +1,4 @@
-/// Customer reviews of the lifts. Snowflake Iceberg table (STATION.PUBLIC.REVIEWS), ready for Cortex sentiment analysis.
+/// Customer reviews of the lifts. Snowflake Iceberg table (STATION.PUBLIC.REVIEWS); act 3 scores them with Cortex into Review Insights.
 table Reviews
 
 	/// Number of customer reviews.

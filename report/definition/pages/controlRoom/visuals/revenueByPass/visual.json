@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "revenueByPass",
   "position": {
-    "x": 512,
+    "x": 572,
     "y": 506,
     "z": 12000,
-    "width": 342,
+    "width": 282,
     "height": 204,
     "tabOrder": 12000
   },
@@ -28,8 +28,7 @@
                 }
               },
               "queryRef": "Ski Passes.Category",
-              "nativeQueryRef": "Category",
-              "active": true
+              "nativeQueryRef": "Category"
             }
           ]
         },

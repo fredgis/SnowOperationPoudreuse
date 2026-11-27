@@ -5,8 +5,7 @@ node_modules/
 
 # Generated renders and previews (deck\qa_deck.py, scripts\export_report_preview.py)
 deck/render/
-report/preview.pdf
-report/preview.png
+report/preview*
 
 # Office lock files
 ~$*

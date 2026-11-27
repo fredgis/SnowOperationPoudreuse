@@ -28,8 +28,7 @@
                 }
               },
               "queryRef": "Lifts.Lift",
-              "nativeQueryRef": "Lift",
-              "active": true
+              "nativeQueryRef": "Lift"
             }
           ]
         },

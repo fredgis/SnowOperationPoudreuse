@@ -38,14 +38,21 @@ def resource(name):
     return {"expr": {"ResourcePackageItem": {"PackageName": "RegisteredResources", "PackageType": 1, "ItemName": name}}}
 
 
-def measure(entity, prop):
-    return {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": entity}}, "Property": prop}},
-            "queryRef": f"{entity}.{prop}", "nativeQueryRef": prop}
+def measure(entity, prop, label=None):
+    p = {"field": {"Measure": {"Expression": {"SourceRef": {"Entity": entity}}, "Property": prop}},
+         "queryRef": f"{entity}.{prop}", "nativeQueryRef": prop}
+    if label:
+        p["displayName"] = label
+    return p
 
 
-def column(entity, prop):
-    return {"field": {"Column": {"Expression": {"SourceRef": {"Entity": entity}}, "Property": prop}},
-            "queryRef": f"{entity}.{prop}", "nativeQueryRef": prop, "active": True}
+# No "active" flag here: in a table visual, once some projections are marked active the others (the measures) are hidden.
+def column(entity, prop, label=None):
+    p = {"field": {"Column": {"Expression": {"SourceRef": {"Entity": entity}}, "Property": prop}},
+         "queryRef": f"{entity}.{prop}", "nativeQueryRef": prop}
+    if label:
+        p["displayName"] = label
+    return p
 
 
 def container_style(engine=None, title=None, background="#FFFFFF", border=True, shadow=False):
@@ -80,6 +87,32 @@ def card(name, pos, field, title, engine, font_size=28):
     return visual(name, "card", pos, {"Values": [field]}, title, engine, objects={
         "labels": [{"properties": {"color": color(engine[1]), "fontSize": lit(f"{font_size}D")}}],
         "categoryLabels": [{"properties": {"show": lit("false")}}]})
+
+
+def widths(columns):
+    """Fixed table column widths in px, keyed by queryRef."""
+    return [{"properties": {"value": lit(f"{w}D")}, "selector": {"metadata": ref}} for ref, w in columns.items()]
+
+
+NO_TOTALS = [{"properties": {"totals": lit("false")}}]
+
+
+def top_n(container, entity, prop, by_measure, n):
+    """Visual-level Top N filter: keep the n values of entity[prop] with the highest by_measure."""
+    container.setdefault("filterConfig", {"filters": []})["filters"].append({
+        "name": f"top{prop}", "type": "TopN",
+        "field": {"Column": {"Expression": {"SourceRef": {"Entity": entity}}, "Property": prop}},
+        "filter": {"Version": 2, "From": [
+            {"Name": "subquery", "Expression": {"Subquery": {"Query": {
+                "Version": 2, "From": [{"Name": "t", "Entity": entity, "Type": 0}],
+                "Select": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": prop}, "Name": "field"}],
+                "OrderBy": [{"Direction": 2, "Expression": {"Measure": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": by_measure}}}],
+                "Top": n}}}, "Type": 2},
+            {"Name": "t", "Entity": entity, "Type": 0}],
+            "Where": [{"Condition": {"In": {
+                "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": prop}}],
+                "Table": {"SourceRef": {"Source": "subquery"}}}}}]}})
+    return container
 
 
 def not_blank(container, entity, prop):
@@ -121,7 +154,7 @@ def visuals():
         image("headerImage", (0, 0, 1280, 96), HEADER_IMAGE),
         textbox("title", (22, 8, 600, 80), [
             ("⛷️ Val Poudreuse · Powder Day Control Room", {"fontWeight": "bold", "fontSize": "20pt", "color": "#FFFFFF"}),
-            ("One copy of data · two engines · zero pipelines", {"fontSize": "11pt", "color": "#E8F7FD"})], transparent),
+            ("Snowflake and Fabric share one copy of the data in OneLake", {"fontSize": "11pt", "color": "#E8F7FD"})], transparent),
         chip("legendSnowflake", (940, 26, 150, 42), "❄️ Snowflake data", SNOWFLAKE),
         chip("legendFabric", (1102, 26, 156, 42), "🟩 Fabric data", FABRIC),
         card("cardRevenue", (20, 106, 230, 80), revenue, "❄️ Pass revenue", SNOWFLAKE, font_size=24),
@@ -141,15 +174,18 @@ def visuals():
                          objects={"dataPoint": [{"properties": {"fill": color(SNOWFLAKE[0])}}], "labels": [{"properties": {"show": lit("true")}}],
                                   "valueAxis": [{"properties": {"show": lit("false")}}]}),
                   "Weather", "Weather"),
-        visual("promotionsTable", "tableEx", (20, 506, 480, 204),
-               {"Values": [column("Promotions", "Promotion"), column("Promotions", "Discount (%)"),
+        visual("promotionsTable", "tableEx", (20, 506, 540, 204),
+               {"Values": [column("Promotions", "Promotion"), column("Promotions", "Discount (%)", "% off"),
                            column("Promotions", "Start"), column("Promotions", "Status"),
-                           measure("Pass Sales", "Promo revenue")]},
+                           measure("Pass Sales", "Promo revenue", "Revenue")]},
                "🏷️ Promotions, live from Snowflake", SNOWFLAKE,
                sort=(column("Promotions", "Start"), "Descending"),
-               objects={"columnHeaders": [{"properties": {"backColor": color(SNOWFLAKE[0]), "fontColor": color("#FFFFFF"), "fontSize": lit("11D")}}],
-                        "values": [{"properties": {"fontSize": lit("11D")}}]}),
-        visual("revenueByPass", "clusteredBarChart", (512, 506, 342, 204),
+               objects={"columnHeaders": [{"properties": {"backColor": color(SNOWFLAKE[0]), "fontColor": color("#FFFFFF"), "fontSize": lit("10D")}}],
+                        "values": [{"properties": {"fontSize": lit("10D")}}],
+                        "columnWidth": widths({"Promotions.Promotion": 176, "Promotions.Discount (%)": 62, "Promotions.Start": 90,
+                                               "Promotions.Status": 60, "Pass Sales.Promo revenue": 86}),
+                        "total": NO_TOTALS}),
+        visual("revenueByPass", "clusteredBarChart", (572, 506, 282, 204),
                {"Category": [column("Ski Passes", "Category")], "Y": [revenue]}, "🎟️ Revenue by pass type", SNOWFLAKE,
                sort=(revenue, "Descending"),
                objects={"dataPoint": [{"properties": {"fill": color(SNOWFLAKE[0])}}], "labels": [{"properties": {"show": lit("true")}}],
@@ -157,6 +193,75 @@ def visuals():
         card("cardScansToday", (866, 506, 394, 97), measure("Lift Scans", "Lift scans today"), "🔴 LIVE · lift scans today", FABRIC, font_size=30),
         card("cardActivePromos", (866, 613, 394, 97), measure("Promotions", "Active promotions"), "✅ Promotions active right now", SNOWFLAKE, font_size=30),
     ]
+
+
+def review_filter(container, prop, value):
+    """Visual-level filter: 'Review Insights'[prop] = value."""
+    container.setdefault("filterConfig", {"filters": []})["filters"].append({
+        "name": f"is{prop}", "type": "Categorical",
+        "field": {"Column": {"Expression": {"SourceRef": {"Entity": "Review Insights"}}, "Property": prop}},
+        "filter": {"Version": 2, "From": [{"Name": "r", "Entity": "Review Insights", "Type": 0}],
+                   "Where": [{"Condition": {"In": {
+                       "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "r"}}, "Property": prop}}],
+                       "Values": [[{"Literal": {"Value": f"'{value}'"}}]]}}}]}})
+    return container
+
+
+def visuals_reviews():
+    """Page 2 (act 3): the reviews scored by Snowflake Cortex AI, next to the Fabric wait times."""
+    scored = measure("Review Insights", "Reviews scored by Cortex")
+    negative = measure("Review Insights", "Negative sentiment reviews")
+    share = measure("Review Insights", "Negative sentiment share")
+    wait = measure("Lift Scans", "Avg wait (min)")
+    rating = measure("Reviews", "Avg rating")
+    transparent = {"background": [{"properties": {"show": lit("false")}}], "border": [{"properties": {"show": lit("false")}}]}
+    header_style = {"columnHeaders": [{"properties": {"backColor": color(BOTH[0]), "fontColor": color("#FFFFFF"), "fontSize": lit("10D")}}],
+                    "values": [{"properties": {"fontSize": lit("10D")}}], "total": NO_TOTALS}
+    snow_headers = {"columnHeaders": [{"properties": {"backColor": color(SNOWFLAKE[0]), "fontColor": color("#FFFFFF"), "fontSize": lit("10D")}}],
+                    "values": [{"properties": {"fontSize": lit("10D"), "wordWrap": lit("true")}}],
+                    "columnWidth": widths({"Review Insights.Review": 398, "Review Insights.Topic": 126, "Review Insights.Negative sentiment reviews": 58}),
+                    "total": NO_TOTALS}
+    hint = container_style(BOTH, None)
+    return [
+        image("headerImage2", (0, 0, 1280, 96), HEADER_IMAGE),
+        textbox("title2", (22, 8, 760, 80), [
+            ("💬 What skiers say · scored by Snowflake Cortex AI", {"fontWeight": "bold", "fontSize": "20pt", "color": "#FFFFFF"}),
+            ("400 reviews · sentiment from AI_SENTIMENT · topic from AI_CLASSIFY · read in Direct Lake", {"fontSize": "11pt", "color": "#E8F7FD"})],
+            transparent),
+        chip("legendSnowflake2", (940, 26, 150, 42), "❄️ Snowflake data", SNOWFLAKE),
+        chip("legendFabric2", (1102, 26, 156, 42), "🟩 Fabric data", FABRIC),
+        card("cardScored", (20, 106, 295, 80), scored, "💬 Reviews scored by Cortex", SNOWFLAKE, font_size=24),
+        card("cardNegShare", (335, 106, 295, 80), share, "😟 Negative sentiment", SNOWFLAKE, font_size=24),
+        card("cardTopComplaint", (650, 106, 295, 80), measure("Review Insights", "Top complaint"), "😤 Top complaint", SNOWFLAKE, font_size=14),
+        card("cardRating2", (965, 106, 295, 80), rating, "⭐ Avg review rating", SNOWFLAKE, font_size=24),
+        visual("waitVsReviews", "tableEx", (20, 196, 610, 300),
+               {"Values": [column("Lifts", "Lift"), measure("Lift Scans", "Avg wait (min)", "Avg wait (min) · Fabric"),
+                           measure("Review Insights", "Negative sentiment share", "Negative reviews · Cortex"),
+                           measure("Reviews", "Avg rating", "Avg rating")]},
+               "⏳ Long waits (Fabric) and bad reviews (Cortex) by lift", BOTH, sort=(share, "Descending"), objects=header_style),
+        visual("topics", "clusteredBarChart", (650, 196, 610, 300),
+               {"Category": [column("Review Insights", "Topic")], "Y": [scored, negative]}, "🏷️ What skiers talk about (reviews by topic)", SNOWFLAKE,
+               sort=(scored, "Descending"),
+               objects={"dataPoint": [{"properties": {"fill": color(SNOWFLAKE[0])}, "selector": {"metadata": "Review Insights.Reviews scored by Cortex"}},
+                                      {"properties": {"fill": color("#D9532B")}, "selector": {"metadata": "Review Insights.Negative sentiment reviews"}}],
+                        "labels": [{"properties": {"show": lit("true")}}], "legend": [{"properties": {"show": lit("true"), "position": lit("'Top'")}}],
+                        "valueAxis": [{"properties": {"show": lit("false")}}]}),
+        # Only texts with negative reviews have a value for the measure, so the table needs no sentiment filter.
+        top_n(visual("negativeReviews", "tableEx", (20, 506, 610, 204),
+                     {"Values": [column("Review Insights", "Review", "Negative review"), column("Review Insights", "Topic", "Topic · Cortex"),
+                                 measure("Review Insights", "Negative sentiment reviews", "Reviews")]},
+                     "😟 The complaints skiers repeat most (sentiment and topic by Cortex)", SNOWFLAKE, sort=(negative, "Descending"),
+                     objects=snow_headers), "Review Insights", "Review", "Negative sentiment reviews", 3),
+        review_filter(card("cardBreakdowns", (650, 506, 295, 97), share, "🔧 Negative on breakdowns", SNOWFLAKE, font_size=26),
+                      "Topic", "breakdowns and closures"),
+        review_filter(card("cardQueues", (965, 506, 295, 97), share, "⏳ Negative on queues", SNOWFLAKE, font_size=26), "Topic", "waiting time"),
+        textbox("agentHint", (650, 613, 610, 97), [
+            ("🗣️ Then, in Fabric, ask the Val Poudreuse data agent:", {"fontSize": "11pt", "color": BOTH[1]}),
+            ("Which lifts have long waits and bad reviews?", {"fontWeight": "bold", "fontSize": "15pt", "color": "#1F2A37"})], hint),
+    ]
+
+
+PAGES = [("controlRoom", "Powder Day Control Room", visuals), ("whatSkiersSay", "What skiers say", visuals_reviews)]
 
 
 def build(model_id):
@@ -167,14 +272,17 @@ def build(model_id):
         "definition/report.json": {"$schema": f"{SCHEMA}/report/3.1.0/schema.json", "themeCollection": {},
                                    "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
                                                          "items": [{"name": HEADER_IMAGE, "path": HEADER_IMAGE, "type": "Image"}]}]},
-        "definition/pages/pages.json": {"$schema": f"{SCHEMA}/pagesMetadata/1.0.0/schema.json", "pageOrder": [PAGE], "activePageName": PAGE},
-        f"definition/pages/{PAGE}/page.json": {"$schema": f"{SCHEMA}/page/2.0.0/schema.json", "name": PAGE, "displayName": "Powder Day Control Room",
-                                               "displayOption": "FitToPage", "height": 720, "width": 1280,
-                                               "objects": {"background": [{"properties": {"color": color(PAGE_BG), "transparency": lit("0D")}}]}},
+        "definition/pages/pages.json": {"$schema": f"{SCHEMA}/pagesMetadata/1.0.0/schema.json",
+                                        "pageOrder": [p for p, _, _ in PAGES], "activePageName": PAGES[0][0]},
     }
-    for i, v in enumerate(visuals()):
-        v["position"]["z"] = v["position"]["tabOrder"] = i * 1000
-        files[f"definition/pages/{PAGE}/visuals/{v['name']}/visual.json"] = v
+    for page, display, make in PAGES:
+        files[f"definition/pages/{page}/page.json"] = {
+            "$schema": f"{SCHEMA}/page/2.0.0/schema.json", "name": page, "displayName": display,
+            "displayOption": "FitToPage", "height": 720, "width": 1280,
+            "objects": {"background": [{"properties": {"color": color(PAGE_BG), "transparency": lit("0D")}}]}}
+        for i, v in enumerate(make()):
+            v["position"]["z"] = v["position"]["tabOrder"] = i * 1000
+            files[f"definition/pages/{page}/visuals/{v['name']}/visual.json"] = v
     return files
 
 

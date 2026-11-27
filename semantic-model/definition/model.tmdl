@@ -6,6 +6,7 @@ model Model
 
 ref table 'Lift Scans'
 ref table 'Pass Sales'
+ref table 'Review Insights'
 ref table Reviews
 ref table Lifts
 ref table Customers

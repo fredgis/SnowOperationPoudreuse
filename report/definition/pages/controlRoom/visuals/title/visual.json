@@ -32,7 +32,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "One copy of data · two engines · zero pipelines",
+                    "value": "Snowflake and Fabric share one copy of the data in OneLake",
                     "textStyle": {
                       "fontSize": "11pt",
                       "color": "#E8F7FD"

@@ -28,8 +28,7 @@
                 }
               },
               "queryRef": "Weather.Weather",
-              "nativeQueryRef": "Weather",
-              "active": true
+              "nativeQueryRef": "Weather"
             }
           ]
         },

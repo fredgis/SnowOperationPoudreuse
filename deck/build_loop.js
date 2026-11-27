@@ -118,7 +118,7 @@ async function main() {
     p.text(M, pdTop, 6.6, lineH(HAND, pd), "Powder Day", { face: HAND, bold: true, size: pd, ov: true });
     const sub = "Snowflake and Microsoft Fabric share one copy of the data.";
     p.text(M, pdBase + 0.5, 6.3, 0.9, sub, { face: UI, size: 22, color: C.ink });
-    p.text(M, pdBase + 1.5, 6.3, 0.5, "Live demo at this booth, about 9 minutes.", { face: HAND, size: 18, color: C.fabDark, name: "s1-cta" });
+    p.text(M, pdBase + 1.5, 6.3, 0.5, "Live demo at this booth, about 10 minutes.", { face: HAND, size: 18, color: C.fabDark, name: "s1-cta" });
     await print(p, path.join(ASSETS, "photos", "hero.jpg"), { x: 7.05, y: 0.7, w: 5.1, aspect: 4 / 3, angle: 3, name: "s1-photo",
       caption: "Val Poudreuse is fictional.\nThis is Val Thorens.", credit: "hero" });
     footer(p);
@@ -211,59 +211,79 @@ async function main() {
     await p.finish(`Photo: ${PHOTOS.lifts.title}, ${PHOTOS.lifts.author}, ${PHOTOS.lifts.license}, ${PHOTOS.lifts.source}`);
   }
 
-  // 5 ---------- Act 4
+  // 5 ---------- Act 3: a real review as Cortex scored it, OneLake in between, the real answer of the Fabric data agent
+  {
+    const p = page();
+    title(p, NAMES.acts[3], { kicker: "Act 3", color: C.aiDark });
+    const y = 1.85, h = 2.9, w = 5.8, lx = M, rx = W - M - w;
+    const sn = p.layer("s5-snow");
+    sn.card(lx, y, w, h, { s: C.snow, f: C.snowTint, shadow: C.snowShadow, sw: 1.5 });
+    badgeOn(p, sn, lx + 0.55, y + 0.55, 0.66, si.SiSnowflake, C.snow, "s5-snow-icon");
+    p.text(lx + 1.05, y + 0.27, w - 1.3, 0.56, "Snowflake Cortex AI", { face: HAND, bold: true, size: 20, color: C.snowDark, valign: "middle", name: "s5-snow-head" });
+    p.text(lx + 0.35, y + 1.05, w - 0.7, 0.3, "One of 400 skier reviews", { face: UIS, size: 13, color: C.soft, name: "s5-snow-label" });
+    p.text(lx + 0.35, y + 1.36, w - 0.7, 0.62, "\"The Glacier Gondola broke down twice and we were stuck.\"", { face: HAND, size: 15, name: "s5-snow-quote" });
+    let chx = lx + 0.35;
+    [["sentiment: negative", C.warn], ["topic: breakdowns and closures", C.aiDark]].forEach(([label, col], i) => {
+      const cw = textW(label, "Consolas", 11.5) + 0.26;
+      sn.rect(chx, y + 2.18, cw, 0.42, { s: col, f: C.white, sw: 1.2, rough: 0.5 });
+      p.text(chx, y + 2.18, cw, 0.42, label, { face: "Consolas", size: 11.5, color: col, align: "center", valign: "middle", name: `s5-snow-chip${i}` });
+      chx += cw + 0.12;
+    });
+    const fb = p.layer("s5-fab");
+    fb.card(rx, y, w, h, { s: C.fab, f: C.fabTint, shadow: C.fabShadow, sw: 1.5 });
+    badgeOn(p, fb, rx + 0.55, y + 0.55, 0.66, fa.FaLayerGroup, C.fab, "s5-fab-icon");
+    p.text(rx + 1.05, y + 0.27, w - 1.3, 0.56, "Fabric data agent", { face: HAND, bold: true, size: 20, color: C.fabDark, valign: "middle", name: "s5-fab-head" });
+    const q = "Which lifts have long waits and bad reviews?", qw = textW(q, UI, 14) + 0.4;
+    fb.rect(rx + w - 0.35 - qw, y + 1.05, qw, 0.46, { s: C.line, f: C.white, sw: 1.1, rough: 0.5 });
+    p.text(rx + w - 0.35 - qw, y + 1.05, qw, 0.46, q, { face: UI, size: 14, align: "center", valign: "middle", name: "s5-fab-q" });
+    const an = p.layer("s5-answer");
+    an.rect(rx + 0.35, y + 1.7, w - 1.1, 0.95, { s: C.fab, f: C.white, sw: 1.2, rough: 0.5 });
+    p.text(rx + 0.55, y + 1.7, w - 1.5, 0.95, ["Glacier Gondola: 14.3 min wait, 48% negative", "Panorama Gondola: 13.5 min wait, 49% negative",
+      "Marmots Chairlift: 13.6 min wait, 27% negative"], { face: UI, size: 13.5, valign: "middle", name: "s5-answer-text" });
+    const cy = 6.0, ew = 6.2, eh = 0.85;
+    p.layer("s5-lake").ellipse(W / 2, cy, ew, eh, { f: C.lakeTint, s: C.lake, sw: 1.6 });
+    p.text(W / 2 - ew / 2 + 0.5, cy - eh / 2, ew - 1.0, eh, [{ runs: [{ text: "OneLake   ", face: HAND, bold: true, size: 18, color: C.lake },
+      { text: "REVIEW_INSIGHTS, one Iceberg table", face: UI, size: 14, color: C.ink }] }], { align: "center", valign: "middle", name: "s5-lake-text" });
+    // Straight vertical arrows, card bottom to the ellipse edge (and back up), like the straight flows of act 1.
+    const ax = 2.05, edge = cy - (eh / 2) * Math.sqrt(1 - (ax / (ew / 2)) ** 2);
+    p.layer("s5-write").arrow(W / 2 - ax, y + h + 0.1, W / 2 - ax, edge - 0.06, { s: C.snowDark, sw: 2.4, head: 0.2 });
+    p.text(W / 2 - ax - 1.6, y + h + 0.12, 1.42, 0.45, "writes", { face: HAND, bold: true, size: 16, color: C.snowDark, align: "right", name: "s5-write-label" });
+    p.layer("s5-read").arrow(W / 2 + ax, edge - 0.06, W / 2 + ax, y + h + 0.1, { s: C.fabDark, sw: 2.4, head: 0.2 });
+    p.text(W / 2 + ax + 0.18, y + h + 0.12, 1.42, 0.45, "reads", { face: HAND, bold: true, size: 16, color: C.fabDark, name: "s5-read-label" });
+    footer(p);
+    plan(11, [{ prefix: "s5-snow", effect: "fade", duration: 0.5 }, { prefix: "s5-write", effect: "wipe", duration: 0.5 },
+      { prefix: "s5-lake", effect: "fade", duration: 0.5 }, { prefix: "s5-read", effect: "wipe", duration: 0.5 },
+      { prefix: "s5-fab", effect: "fade", duration: 0.5 }, { prefix: "s5-answer", effect: "fade", duration: 0.6, delay: 0.5 }]);
+    await p.finish("The review and the answer are real outputs: AI_SENTIMENT and AI_CLASSIFY in sql/30_demo_act3.sql, " +
+      "and the Fabric data agent asked through its MCP endpoint (scripts/test_data_agent.py).");
+  }
+  // 6 ---------- Act 4
   {
     const p = page();
     title(p, NAMES.acts[4], { kicker: "Act 4", color: C.pbiDark });
     const after = path.join(ASSETS, "act4-after.png"), before = path.join(ASSETS, "act4-before.png");
-    await print(p, after, { x: 0.3, y: 1.55, w: 6.9, aspect: 16 / 9, angle: -1.5, name: "s5-print", focus: "north",
+    await print(p, after, { x: 0.3, y: 1.55, w: 6.9, aspect: 16 / 9, angle: -1.5, name: "s6-print", focus: "north",
       caption: `The ${NAMES.report} report, in Direct Lake` });
     const meta = await sharp(after).metadata(), k = meta.width / 1280;
     const cardRect = { left: Math.round(980 * k), top: Math.round(100 * k), width: Math.round(286 * k), height: Math.round(92 * k) };
     const crop = async f => "image/png;base64," + (await sharp(f).extract(cardRect).png().toBuffer()).toString("base64");
     const cx = 8.45, cw = 4.1, ch = cw * 92 / 286, by = 2.1, ay = by + ch + 1.52;
     p.text(cx, by - 0.44, cw, 0.4, "Before", { face: HAND, bold: true, size: 17, color: C.soft });
-    const fb = p.layer("s5-before");
+    const fb = p.layer("s6-before");
     fb.rect(cx - 0.05, by - 0.05, cw + 0.1, ch + 0.1, { s: C.line, f: C.white, sw: 1.2, rough: 0.4 });
-    p.picture(await crop(before), cx, by, cw, ch, { name: "s5-before-crop" });
-    const ar = p.layer("s5-arrow");
+    p.picture(await crop(before), cx, by, cw, ch, { name: "s6-before-crop" });
+    const ar = p.layer("s6-arrow");
     ar.arrow(cx + 0.45, by + ch + 0.17, cx + 0.45, ay - 0.62, { s: C.pbiDark, sw: 2.4, head: 0.22 });
     p.text(cx + 0.85, by + ch + 0.1, cw - 0.85, ay - by - ch - 0.66, [{ text: "1 row inserted in Snowflake", face: UIS, size: 15.5, color: C.ink, after: 2 },
-      { text: "15 to 70 s later, nobody pressed refresh", size: 14, color: C.soft }], { valign: "middle", name: "s5-arrow-text" });
-    const fa2 = p.layer("s5-after");
+      { text: "15 to 70 s later, nobody pressed refresh", size: 14, color: C.soft }], { valign: "middle", name: "s6-arrow-text" });
+    const fa2 = p.layer("s6-after");
     fa2.rect(cx - 0.07, ay - 0.07, cw + 0.14, ch + 0.14, { s: C.pbi, f: C.pbiTint, sw: 2.2, rough: 0.5 });
-    p.picture(await crop(after), cx, ay, cw, ch, { name: "s5-after-crop" });
-    p.text(cx, ay - 0.5, cw, 0.42, "After", { face: HAND, bold: true, size: 17, color: C.pbiDark, name: "s5-after-label" });
+    p.picture(await crop(after), cx, ay, cw, ch, { name: "s6-after-crop" });
+    p.text(cx, ay - 0.5, cw, 0.42, "After", { face: HAND, bold: true, size: 17, color: C.pbiDark, name: "s6-after-label" });
     footer(p);
-    plan(10, [{ prefix: "s5-print", effect: "fade", duration: 0.6 }, { prefix: "s5-before", effect: "fade", duration: 0.5 },
-      { prefix: "s5-arrow", effect: "wipe", duration: 0.6, delay: 0.4 }, { prefix: "s5-after", effect: "fade", duration: 0.6, delay: 0.2 }]);
+    plan(10, [{ prefix: "s6-print", effect: "fade", duration: 0.6 }, { prefix: "s6-before", effect: "fade", duration: 0.5 },
+      { prefix: "s6-arrow", effect: "wipe", duration: 0.6, delay: 0.4 }, { prefix: "s6-after", effect: "fade", duration: 0.6, delay: 0.2 }]);
     await p.finish("Screenshots of the real report, exported before and after sql/40_demo_act4.sql.");
-  }
-
-  // 6 ---------- What we measured
-  {
-    const p = page();
-    title(p, "What we measured on this demo");
-    await print(p, path.join(ASSETS, "photos", "slope.jpg"), { x: 0.3, y: 1.6, w: 4.7, aspect: 4 / 3, angle: -2, name: "s6-photo",
-      caption: "Megève, standing in\nfor Val Poudreuse.", credit: "slope" });
-    const rows = [
-      { v: "0", size: 60, color: C.fabDark, l: "pipelines or copy jobs between Snowflake and Fabric", h: 1.2 },
-      { v: "under 5 s", size: 32, color: C.snowDark, l: "from a Fabric write to a Snowflake query", h: 0.95 },
-      { v: "15 to 70 s", size: 32, color: C.pbiDark, l: "from a Snowflake insert to the Power BI report", h: 0.95 },
-      { v: "2 formats", size: 32, color: C.lake, l: "Iceberg and Delta, on the same Parquet files", h: 0.95 },
-    ];
-    let y = 1.7; const x = 6.05;
-    rows.forEach((r, i) => {
-      const vw = textW(r.v, HAND, r.size, true) + 0.25;
-      p.text(x, y + (r.h - lineH(HAND, r.size)) / 2, vw, lineH(HAND, r.size), r.v, { face: HAND, bold: true, size: r.size, color: r.color, name: `s6-r${i + 1}-v`, ov: true });
-      p.text(x + Math.max(vw, 2.75), y, W - M - x - Math.max(vw, 2.75), r.h, r.l, { face: UI, size: 19, color: C.ink, valign: "middle", name: `s6-r${i + 1}-l` });
-      if (i < rows.length - 1) p.layer(`s6-r${i + 1}-line`).line(x, y + r.h + 0.04, W - M, y + r.h + 0.04, { s: C.line, sw: 1, rough: 0.4 });
-      y += r.h + 0.08;
-    });
-    p.text(x, 6.22, W - M - x, 0.5, "Measured on our setup: Fabric F4 and Snowflake Standard, both in Azure Sweden Central.", { face: UI, size: 12.5, color: C.soft });
-    footer(p);
-    plan(9, [{ prefix: "s6-photo", effect: "fade", duration: 0.6 }, ...[1, 2, 3, 4].map(i => ({ prefix: `s6-r${i}`, effect: "fade", duration: 0.5, delay: 0.25 }))]);
-    await p.finish(`Photo: ${PHOTOS.slope.title}, ${PHOTOS.slope.author}, ${PHOTOS.slope.license}, ${PHOTOS.slope.source}`);
   }
 
   // 7 ---------- Come see it live
@@ -273,7 +293,7 @@ async function main() {
       caption: "Les Arcs.\nVal Poudreuse still does not exist.", credit: "closer" });
     const x = 6.75, cw = W - M - x;
     p.text(x, 0.9, cw, 0.9, "Want to see it live?", { face: HAND, bold: true, size: fitSize("Want to see it live?", HAND, true, cw, 40, 30), valign: "middle", name: "s7-cta-title" });
-    p.text(x, 1.95, cw, 1.4, "Ask anyone at the booth. The demo takes about 9 minutes and runs on real Snowflake and Fabric accounts.",
+    p.text(x, 1.95, cw, 1.4, "Ask anyone at the booth. The demo takes about 10 minutes and runs on real Snowflake and Fabric accounts.",
       { face: UI, size: 20, color: C.ink, name: "s7-cta-body" });
     const qr = "image/png;base64," + fs.readFileSync(path.join(ASSETS, "qr-learn.png")).toString("base64");
     const qy = 3.65, qs = 1.95;

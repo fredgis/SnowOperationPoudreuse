@@ -24,7 +24,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "taskflow", "operation-powde
 # key, type, name, description, (x, y) on the canvas, item kinds assigned to the task
 TASKS = [
     ("snow", "get data", "❄️ Act 1 · Snowflake writes Iceberg",
-     "Snowflake writes 5 Iceberg tables (STATION.PUBLIC) straight into OneLake through the external volume STATION_VOL. "
+     "Snowflake writes its Iceberg tables (STATION.PUBLIC) straight into OneLake through the external volume STATION_VOL. "
      "Fabric reads the same files: open the item STATION.", (0, 0), ["SnowflakeDatabase"]),
     ("spark", "prepare data", "⛷️ Act 2 · Spark writes lift data",
      "NB_Resort_Operations writes lifts, lift_scans, weather and calendar as Delta tables. "
@@ -41,9 +41,9 @@ TASKS = [
     ("report", "visualize", "📊 Act 4 · Powder Day Control Room",
      "The fun report. Insert a promotion in Snowflake (sql/40_demo_act4.sql) and watch it land here in 15 to 45 s.",
      (960, 0), ["Report"]),
-    ("ai", "general", "🤖 Act 3 · AI on both sides (bonus)",
-     "Once Cortex AI is enabled on the Snowflake account: AI_SENTIMENT on REVIEWS, "
-     "then a Fabric data agent over the Val Poudreuse model.", (960, 190), []),
+    ("ai", "analyze and train data", "💬 Act 3 · AI on both sides",
+     "Snowflake Cortex AI scores the 400 reviews (sql/30_demo_act3.sql) into REVIEW_INSIGHTS, an Iceberg table in OneLake. "
+     "Then ask the Val Poudreuse data agent which lifts have long waits and bad reviews.", (960, 190), ["LLMPlugin"]),
 ]
 EDGES = [("snow", "lake"), ("spark", "lake"), ("lake", "model"), ("lake", "sfread"), ("model", "report"), ("model", "ai"), ("sfread", "ai")]
 

@@ -53,3 +53,11 @@ relationship 'Reviews Lift id to Lifts'
 relationship 'Reviews Customer id to Customers'
 	fromColumn: Reviews.'Customer id'
 	toColumn: Customers.'Customer id'
+
+relationship 'Review Insights Date to Calendar'
+	fromColumn: 'Review Insights'.Date
+	toColumn: Calendar.Date
+
+relationship 'Review Insights Lift id to Lifts'
+	fromColumn: 'Review Insights'.'Lift id'
+	toColumn: Lifts.'Lift id'

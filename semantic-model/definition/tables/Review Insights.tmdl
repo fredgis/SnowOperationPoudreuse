@@ -1,0 +1,74 @@
+/// The same reviews, scored by Snowflake Cortex AI in act 3: sentiment (AI_SENTIMENT) and main topic (AI_CLASSIFY). Snowflake Iceberg table STATION.PUBLIC.REVIEW_INSIGHTS, read in Direct Lake.
+table 'Review Insights'
+
+	/// Number of reviews scored by Snowflake Cortex AI.
+	measure 'Reviews scored by Cortex' = COUNTROWS('Review Insights')
+		formatString: #,##0
+		displayFolder: Cortex AI
+
+	/// Reviews whose overall sentiment is negative according to Cortex AI_SENTIMENT.
+	measure 'Negative sentiment reviews' = CALCULATE([Reviews scored by Cortex], 'Review Insights'[Sentiment] = "negative")
+		formatString: #,##0
+		displayFolder: Cortex AI
+
+	/// Share of reviews with a negative sentiment according to Cortex AI_SENTIMENT.
+	measure 'Negative sentiment share' = DIVIDE([Negative sentiment reviews], [Reviews scored by Cortex])
+		formatString: 0%
+		displayFolder: Cortex AI
+
+	/// Topic with the most negative reviews, according to Cortex AI_CLASSIFY and AI_SENTIMENT.
+	measure 'Top complaint' = ```
+			VAR t = TOPN(1, VALUES('Review Insights'[Topic]), [Negative sentiment reviews], DESC)
+			RETURN CONCATENATEX(t, 'Review Insights'[Topic], ", ")
+			```
+		displayFolder: Cortex AI
+
+	column 'Review id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: REVIEW_ID
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: REVIEW_DATE
+
+	column 'Lift id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: LIFT_ID
+
+	/// Rating given by the customer, 1 to 5.
+	column Rating
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: RATING
+
+	/// Free text written by the customer.
+	column Review
+		dataType: string
+		summarizeBy: none
+		sourceColumn: REVIEW_TEXT
+
+	/// Overall sentiment from Snowflake Cortex AI_SENTIMENT: positive, negative, neutral or mixed.
+	column Sentiment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SENTIMENT
+
+	/// Main topic from Snowflake Cortex AI_CLASSIFY: waiting time, snow and grooming, breakdowns and closures, staff and service, weather, price and value, comfort and views.
+	column Topic
+		dataType: string
+		summarizeBy: none
+		sourceColumn: TOPIC
+
+	partition 'Review Insights' = entity
+		mode: directLake
+		source
+			entityName: REVIEW_INSIGHTS
+			schemaName: snowflake
+			expressionSource: DL_LH_STATION

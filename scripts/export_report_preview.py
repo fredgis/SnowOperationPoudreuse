@@ -1,6 +1,6 @@
-"""Exports the report to PDF and renders page 1 to PNG (PNG export is disabled in the tenant).
+"""Exports the report to PDF and renders each page to PNG (PNG export is disabled in the tenant).
 
-Usage: python export_report_preview.py [base]   (default base: report/preview, writes <base>.pdf and <base>.png)
+Usage: python export_report_preview.py [base]   (default base: report/preview; writes <base>.pdf, <base>.png, <base>-p2.png...)
 """
 import os
 import sys
@@ -27,8 +27,9 @@ def main(base=DEFAULT):
     with open(base + ".pdf", "wb") as f:
         f.write(requests.get(f"{url}/exports/{export_id}/file", headers=h).content)
     with fitz.open(base + ".pdf") as doc:
-        doc[0].get_pixmap(dpi=144).save(base + ".png")
-        print(doc[0].get_text())
+        for i, page in enumerate(doc):
+            page.get_pixmap(dpi=144).save(base + (".png" if i == 0 else f"-p{i + 1}.png"))
+            print(page.get_text())
 
 
 if __name__ == "__main__":

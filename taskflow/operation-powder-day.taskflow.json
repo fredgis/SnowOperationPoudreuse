@@ -6,7 +6,7 @@
       "type": "get data",
       "id": "fafbed38-cecc-4a5f-91ed-d571c6f25801",
       "name": "❄️ Act 1 · Snowflake writes Iceberg",
-      "description": "Snowflake writes 5 Iceberg tables (STATION.PUBLIC) straight into OneLake through the external volume STATION_VOL. Fabric reads the same files: open the item STATION."
+      "description": "Snowflake writes its Iceberg tables (STATION.PUBLIC) straight into OneLake through the external volume STATION_VOL. Fabric reads the same files: open the item STATION."
     },
     {
       "type": "prepare data",
@@ -39,10 +39,10 @@
       "description": "The fun report. Insert a promotion in Snowflake (sql/40_demo_act4.sql) and watch it land here in 15 to 45 s."
     },
     {
-      "type": "general",
-      "id": "0ac00ff9-9a2f-40b6-9abd-ded09bb49280",
-      "name": "🤖 Act 3 · AI on both sides (bonus)",
-      "description": "Once Cortex AI is enabled on the Snowflake account: AI_SENTIMENT on REVIEWS, then a Fabric data agent over the Val Poudreuse model."
+      "type": "analyze and train data",
+      "id": "b2db1b6c-f884-4d33-8df3-0dd05fc1ebac",
+      "name": "💬 Act 3 · AI on both sides",
+      "description": "Snowflake Cortex AI scores the 400 reviews (sql/30_demo_act3.sql) into REVIEW_INSIGHTS, an Iceberg table in OneLake. Then ask the Val Poudreuse data agent which lifts have long waits and bad reviews."
     }
   ],
   "edges": [
@@ -68,11 +68,11 @@
     },
     {
       "source": "0c59e802-b23c-46b7-9cff-a3f6e216a79a",
-      "target": "0ac00ff9-9a2f-40b6-9abd-ded09bb49280"
+      "target": "b2db1b6c-f884-4d33-8df3-0dd05fc1ebac"
     },
     {
       "source": "21370ffb-68dc-4e82-a5a6-25703be589cb",
-      "target": "0ac00ff9-9a2f-40b6-9abd-ded09bb49280"
+      "target": "b2db1b6c-f884-4d33-8df3-0dd05fc1ebac"
     }
   ]
 }

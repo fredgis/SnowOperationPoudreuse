@@ -5,7 +5,7 @@
     "x": 20,
     "y": 506,
     "z": 11000,
-    "width": 480,
+    "width": 540,
     "height": 204,
     "tabOrder": 11000
   },
@@ -28,8 +28,7 @@
                 }
               },
               "queryRef": "Promotions.Promotion",
-              "nativeQueryRef": "Promotion",
-              "active": true
+              "nativeQueryRef": "Promotion"
             },
             {
               "field": {
@@ -44,7 +43,7 @@
               },
               "queryRef": "Promotions.Discount (%)",
               "nativeQueryRef": "Discount (%)",
-              "active": true
+              "displayName": "% off"
             },
             {
               "field": {
@@ -58,8 +57,7 @@
                 }
               },
               "queryRef": "Promotions.Start",
-              "nativeQueryRef": "Start",
-              "active": true
+              "nativeQueryRef": "Start"
             },
             {
               "field": {
@@ -73,8 +71,7 @@
                 }
               },
               "queryRef": "Promotions.Status",
-              "nativeQueryRef": "Status",
-              "active": true
+              "nativeQueryRef": "Status"
             },
             {
               "field": {
@@ -88,7 +85,8 @@
                 }
               },
               "queryRef": "Pass Sales.Promo revenue",
-              "nativeQueryRef": "Promo revenue"
+              "nativeQueryRef": "Promo revenue",
+              "displayName": "Revenue"
             }
           ]
         }
@@ -141,7 +139,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "10D"
                 }
               }
             }
@@ -154,7 +152,92 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "176D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Promotions.Promotion"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "62D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Promotions.Discount (%)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "90D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Promotions.Start"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "60D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Promotions.Status"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "86D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Pass Sales.Promo revenue"
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

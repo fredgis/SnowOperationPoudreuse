@@ -74,8 +74,31 @@ TABLES = [
              col("Quantity", "int64", "QUANTITY", hidden=True),
              col("Amount", "decimal", "AMOUNT", hidden=True),
          ]),
+    dict(name="Review Insights", schema="snowflake", entity="REVIEW_INSIGHTS",
+         desc="The same reviews, scored by Snowflake Cortex AI in act 3: sentiment (AI_SENTIMENT) and main topic (AI_CLASSIFY). "
+              "Snowflake Iceberg table STATION.PUBLIC.REVIEW_INSIGHTS, read in Direct Lake.",
+         measures=[
+             meas("Reviews scored by Cortex", "COUNTROWS('Review Insights')", "#,##0", "Cortex AI", "Number of reviews scored by Snowflake Cortex AI."),
+             meas("Negative sentiment reviews", "CALCULATE([Reviews scored by Cortex], 'Review Insights'[Sentiment] = \"negative\")", "#,##0", "Cortex AI",
+                  "Reviews whose overall sentiment is negative according to Cortex AI_SENTIMENT."),
+             meas("Negative sentiment share", "DIVIDE([Negative sentiment reviews], [Reviews scored by Cortex])", "0%", "Cortex AI",
+                  "Share of reviews with a negative sentiment according to Cortex AI_SENTIMENT."),
+             meas("Top complaint",
+                  "VAR t = TOPN(1, VALUES('Review Insights'[Topic]), [Negative sentiment reviews], DESC)\nRETURN CONCATENATEX(t, 'Review Insights'[Topic], \", \")",
+                  None, "Cortex AI", "Topic with the most negative reviews, according to Cortex AI_CLASSIFY and AI_SENTIMENT."),
+         ],
+         columns=[
+             col("Review id", "int64", "REVIEW_ID", hidden=True),
+             col("Date", "dateTime", "REVIEW_DATE", hidden=True, fmt=DATE_FMT),
+             col("Lift id", "int64", "LIFT_ID", hidden=True),
+             col("Rating", "int64", "RATING", desc="Rating given by the customer, 1 to 5."),
+             col("Review", "string", "REVIEW_TEXT", desc="Free text written by the customer."),
+             col("Sentiment", "string", "SENTIMENT", desc="Overall sentiment from Snowflake Cortex AI_SENTIMENT: positive, negative, neutral or mixed."),
+             col("Topic", "string", "TOPIC", desc="Main topic from Snowflake Cortex AI_CLASSIFY: waiting time, snow and grooming, "
+                                                    "breakdowns and closures, staff and service, weather, price and value, comfort and views."),
+         ]),
     dict(name="Reviews", schema="snowflake", entity="REVIEWS",
-         desc="Customer reviews of the lifts. Snowflake Iceberg table (STATION.PUBLIC.REVIEWS), ready for Cortex sentiment analysis.",
+         desc="Customer reviews of the lifts. Snowflake Iceberg table (STATION.PUBLIC.REVIEWS); act 3 scores them with Cortex into Review Insights.",
          measures=[
              meas("Review count", "COUNTROWS(Reviews)", "#,##0", "Satisfaction", "Number of customer reviews."),
              meas("Avg rating", "AVERAGE(Reviews[Rating])", "0.0", "Satisfaction", "Average rating out of 5."),
@@ -181,6 +204,7 @@ RELATIONSHIPS = [
     ("Pass Sales", "Customer id", "Customers", "Customer id"), ("Pass Sales", "Pass id", "Ski Passes", "Pass id"),
     ("Pass Sales", "Promo id", "Promotions", "Promo id"), ("Promotions", "Lift id", "Lifts", "Lift id"),
     ("Reviews", "Date", "Calendar", "Date"), ("Reviews", "Lift id", "Lifts", "Lift id"), ("Reviews", "Customer id", "Customers", "Customer id"),
+    ("Review Insights", "Date", "Calendar", "Date"), ("Review Insights", "Lift id", "Lifts", "Lift id"),
 ]
 
 

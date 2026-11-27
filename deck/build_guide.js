@@ -40,7 +40,7 @@ async function main() {
     const subY = pdBase + 0.45, sub = "Snowflake and Fabric share one copy of the data.";
     p.text(M, subY, 6.7, 0.45, sub, { face: UI, size: fitSize(sub, UI, false, 6.6, 21, 16), color: C.ink });
     let cx = M;
-    for (const label of ["4 acts", "about 9 minutes", "all live, no video"]) cx += pill(p, cx, subY + 0.75, label, { s: C.soft, f: C.white, dark: C.ink, size: 13 }) + 0.16;
+    for (const label of ["4 acts", "about 10 minutes", "all live, no video"]) cx += pill(p, cx, subY + 0.75, label, { s: C.soft, f: C.white, dark: C.ink, size: 13 }) + 0.16;
     p.text(M, 6.2, 6.6, 0.5, "Val Poudreuse is a fictional ski resort. The Snowflake and Fabric accounts are real.", { face: HAND, size: 13, color: C.soft });
     // illustration: two peaks with ski tracks, OneLake at their feet holding both engines
     sk.poly([[9.95, 4.95], [11.35, 2.25], [12.7, 4.95]], { f: "E6EEF3", s: "6F8899", sw: 1.4, qa: false });
@@ -132,6 +132,7 @@ async function main() {
     await p.finish("Explain the picture once, then never show a slide again.\n" +
       "Act 1: Snowflake writes Iceberg tables whose files live in OneLake (external volume on the Fabric item STATION). Fabric reads them through a virtual Delta log.\n" +
       "Act 2: Fabric writes Delta tables in the lakehouse. OneLake publishes virtual Iceberg metadata, and Snowflake reads them through the OneLake Iceberg REST catalog (catalog-linked database FABRIC_OPS).\n" +
+      "Act 3: Cortex AI writes its scores as one more Iceberg table, so Fabric reads them the same way as in act 1.\n" +
       "Act 4: Power BI Direct Lake reads both directly from OneLake.");
   }
 
@@ -148,7 +149,7 @@ async function main() {
     ];
     const rows = [{ y: 2.62, h: 0.98 }, { y: 3.8, h: 0.98 }, { y: 4.98, h: 0.88 }];
     const boxes = [
-      [["STATION database", "5 Iceberg tables, Snowflake-managed", "external volume STATION_VOL"],
+      [["STATION database", "6 Iceberg tables, Snowflake-managed", "external volume STATION_VOL", "Cortex AI writes REVIEW_INSIGHTS"],
         ["FABRIC_OPS", "catalog-linked database", "lifts · lift_scans · weather · calendar"],
         ["Catalog integration", "OneLake Iceberg REST catalog", "Entra app · vended credentials"]],
       [["Item STATION", "Snowflake database item", "Iceberg files + virtual Delta log"],
@@ -156,7 +157,7 @@ async function main() {
         ["Schema shortcut snowflake", "LH_STATION → item STATION tables"]],
       [["SQL analytics endpoint", "T-SQL on the Snowflake tables"],
         ["Notebook NB_Resort_Operations", "Spark writes Delta"],
-        ["Semantic model + report", "Direct Lake · Powder Day Control Room"]],
+        ["Model, report, data agent", "Direct Lake model Val Poudreuse", "Control Room report · data agent"]],
     ];
     lanes.forEach((ln, li) => {
       sk.card(ln.x, top, lw, laneH, { s: ln.s, f: ln.tint, sw: 1.5 });
@@ -174,7 +175,7 @@ async function main() {
     const flow = (g, ri, dir, act, label) => {
       const [l, r] = gapX[g], yy = rows[ri].y + rows[ri].h / 2, a = ACT[act];
       sk.arrow(dir > 0 ? l + 0.06 : r - 0.06, yy, dir > 0 ? r - 0.06 : l + 0.06, yy, { s: a.dark, sw: 1.8 });
-      p.text(l + 0.15, yy - 0.64, r - l - 0.3, 0.52, [{ text: `Act ${act}`, face: UIS, size: 10.5, color: a.dark }, { text: label, face: UIS, size: 10.5, color: C.ink }],
+      p.text(l + 0.15, yy - 0.7, r - l - 0.3, 0.52, [{ text: `Act ${act}`, face: UIS, size: 10.5, color: a.dark }, { text: label, face: UIS, size: 10.5, color: C.ink }],
         { align: "center", valign: "bottom" });
     };
     flow(0, 0, 1, 1, "writes Iceberg");
@@ -191,17 +192,18 @@ async function main() {
     await p.finish("Use this slide only if someone asks how it is wired.\n" +
       "Act 1: Snowflake writes Iceberg through the external volume STATION_VOL into the Fabric item STATION; Fabric reads the Iceberg metadata through the connection and serves a virtual Delta log.\n" +
       "Act 2: the Spark notebook writes Delta tables in LH_STATION; Snowflake reads them through the OneLake Iceberg REST catalog (catalog-linked database FABRIC_OPS, credentials vended by OneLake).\n" +
+      "Act 3: Cortex AI writes REVIEW_INSIGHTS, a sixth Iceberg table in STATION. The model reads it through the shortcut, and the data agent answers from the model.\n" +
       "Act 4: the semantic model reads LH_STATION in Direct Lake, including the schema shortcut to the Snowflake tables.");
   }
 
   // 5 ---------- Run of show
   {
     const p = page(), sk = p.sk;
-    header(p, "Run of show", "Four acts, about nine minutes", C.soft);
+    header(p, "Run of show", "Four acts, about ten minutes", C.soft);
     const acts = [
       { n: 1, t: NAMES.acts[1], d: "Iceberg tables in OneLake, queried from Fabric with T-SQL.", f: "sql\\10_demo_act1.sql", time: "2 min" },
       { n: 2, t: NAMES.acts[2], d: "Live Spark data joined with Snowflake customers in one query.", f: "sql\\20_demo_act2.sql", time: "3 min" },
-      { n: 3, t: NAMES.acts[3], d: "Cortex AI scores the reviews, a Fabric data agent answers questions.", f: "needs Cortex AI", time: "bonus" },
+      { n: 3, t: NAMES.acts[3], d: "Cortex AI scores 400 reviews, then a Fabric data agent answers questions.", f: "sql\\30_demo_act3.sql", time: "3 min" },
       { n: 4, t: NAMES.acts[4], d: "Insert a row in Snowflake, watch the Direct Lake report move.", f: "sql\\40_demo_act4.sql", time: "2 min" },
     ];
     const w = 2.83, g = (W - 2 * M - 4 * w) / 3, y = 1.85, h = 3.7;
@@ -220,8 +222,8 @@ async function main() {
     p.icon(fa.FaUndoAlt, C.soft, rx, 5.87, 0.3);
     p.text(rx + 0.46, 5.8, W - M - rx - 0.46, 0.44, "After every run: sql\\99_reset_demo.sql", { face: HAND, size: 13, color: C.soft, valign: "middle" });
     footer(p);
-    await p.finish("The whole demo is four acts. Act 3 is a bonus that needs Cortex AI enabled on the Snowflake account.\n" +
-      "Keep an eye on time: acts 1 and 4 are short and visual; act 2 is where the cross-platform SQL lands.");
+    await p.finish("The whole demo is four acts, about ten minutes.\n" +
+      "Keep an eye on time: acts 1 and 4 are short and visual, act 2 is where the cross-platform SQL lands, act 3 is the one people remember.");
   }
 
   // 6 ---------- Pre-flight
@@ -231,7 +233,7 @@ async function main() {
     const items = [
       ["The Fabric capacity is running", "Azure portal » your Fabric capacity » Resume (if paused)"],
       ["Snowsight is open", "ACCOUNTADMIN · COMPUTE_WH · one tab per demo SQL file"],
-      ["The Fabric workspace is open", "Tabs: item STATION · LH_STATION · Powder Day Control Room"],
+      ["The Fabric workspace is open", "Tabs: STATION · LH_STATION · report · data agent"],
       ["The Spark session is warm", "Notebook NB_Resort_Operations » run the first three cells"],
       ["The demo is reset", "sql\\99_reset_demo.sql » the report shows latest = Spring skiing"],
       ["You have a plan B", "Phone hotspot ready · backup video on the desktop"],
@@ -251,7 +253,7 @@ async function main() {
       "Biggest risks: a paused capacity, a cold Spark session (first cell can take 30-60 s), a leftover promotion from the previous run.");
   }
 
-  // 7, 8, 10 ---------- Acts (shared layout); 9 ---------- Act 3 bonus
+  // 7 to 10 ---------- Acts (shared layout)
   const actSlide = async (act, title, time, steps, say, expect, notes) => {
     const p = page(), sk = p.sk, a = ACT[act];
     const pw = 0.24 + 0.34 + textW(time, UIS, 13) + 0.24;
@@ -288,7 +290,7 @@ async function main() {
     ["Fabric » demo workspace » item STATION", "Open schema PUBLIC, click PASS_SALES for a data preview"],
     ["Item STATION » SQL analytics endpoint", "New SQL query » SELECT TOP 10 * FROM [PUBLIC].[PASS_SALES]"],
   ], "Snowflake just wrote these tables, but the files live in OneLake. Fabric reads that same copy, and nobody had to export anything.",
-  ["5 Iceberg tables in STATION", "157K sales · €33M revenue", "Same rows in Snowsight and in Fabric"],
+  ["6 Iceberg tables in STATION", "157K sales · €33M revenue", "Same rows in Snowsight and in Fabric"],
   "Show that the tables are Snowflake-managed Iceberg tables (SHOW ICEBERG TABLES) and that the external volume points to OneLake.\n" +
   "Then switch to Fabric: the item STATION is a Snowflake database item. Preview PASS_SALES, then run T-SQL on the SQL analytics endpoint.\n" +
   "If someone asks: Fabric reads through a virtual Delta log generated by OneLake from the Iceberg metadata.");
@@ -305,33 +307,18 @@ async function main() {
   "Query 4 is the business punchline: powder days sell more passes. Weather comes from Fabric, sales from Snowflake.\n" +
   "Technical detail if asked: catalog-linked database over the OneLake Iceberg REST catalog, with credentials vended by OneLake.");
 
-  {
-    const p = page(), sk = p.sk, a = ACT[3];
-    const pw = 0.24 + 0.34 + textW("bonus", UIS, 13) + 0.24;
-    header(p, "Act 3 · Bonus", NAMES.acts[3], a.dark, W - 2 * M - pw - 0.3);
-    pill(p, null, 0.62, "bonus", { s: a.c, f: a.tint, dark: a.dark, icon: fa.FaRegClock });
-    const w = (W - 2 * M - 0.25) / 2, y = 1.85, h = 3.0;
-    const cards = [
-      { x: M, a: ACT[1], icon: si.SiSnowflake, title: "Snowflake Cortex AI", items: [
-        { text: "AI_SENTIMENT scores the 400 lift reviews" }, { text: "Scores land in a new Iceberg table in OneLake" }, { text: "Power BI reads them from there" }] },
-      { x: M + w + 0.25, a: ACT[2], icon: fa.FaLayerGroup, title: "Fabric data agent", items: [
-        { text: "Ask in plain English over the Val Poudreuse model" }, { text: "\"Which lifts have long waits and bad reviews?\"", italic: true },
-        { text: "Answer: Glacier, Marmots, Panorama (≈ 2.8 / 5)" }] },
-    ];
-    for (const c of cards) {
-      sk.card(c.x, y, w, h, { s: c.a.c, f: c.a.tint, shadow: c.a.shadow, sw: 1.5 });
-      cardHeader(p, c.x, y, w, c.icon, c.a.c, c.title, c.a.dark);
-      p.text(c.x + 0.35, y + 1.3, w - 0.7, 1.5, c.items.map(it => Object.assign({ bullet: true, after: 10 }, it)), { face: UI, size: 16 });
-    }
-    sk.card(M, 5.15, W - 2 * M, 1.0, { s: a.c, f: a.tint, shadow: a.shadow, sw: 1.3 });
-    p.icon(fa.FaLock, a.dark, M + 0.38, 5.15 + 0.32, 0.36);
-    p.text(M + 1.05, 5.15, 9.6, 1.0, [{ runs: [{ text: "Before showing it: ", face: UIS, color: a.dark },
-      { text: "add a credit card to the Snowflake trial (Admin » Billing) to turn on Cortex AI. The REVIEWS table is ready." }] }],
-      { size: 14.5, valign: "middle" });
-    footer(p);
-    await p.finish("Only if Cortex AI is enabled on the account. Otherwise, mention it as the next step and move on to act 4.\n" +
-      "Story: the busiest lifts (Glacier Gondola, Marmots Chairlift, Panorama Gondola) also get the worst ratings.");
-  }
+  await actSlide(3, NAMES.acts[3], "3 min", [
+    [[["Snowsight » run "], ["sql\\30_demo_act3.sql", true], [" » query 1"]], "Cortex reads one review and returns its sentiment and its topic"],
+    ["Query 2, then query 4", "Scores the 400 reviews (about 20 s), then joins them with Fabric wait times"],
+    ["Report » page \"What skiers say\"", "The Cortex scores next to the waits, read in Direct Lake"],
+    ["Fabric » Val Poudreuse data agent", "Ask: \"Which lifts have long waits and bad reviews?\""],
+  ], "Cortex scored every review inside Snowflake and saved the scores as an Iceberg table in OneLake. The report and the Fabric agent read that same table.",
+  ["Breakdowns: every review negative", "Two gondolas: about half negative", "Agent: Glacier, Panorama, Marmots"],
+  "Query 1 is the hook: a plain SELECT, and Cortex returns a sentiment and a topic for a review written by a skier.\n" +
+  "Query 2 rewrites REVIEW_INSIGHTS with INSERT OVERWRITE, so Fabric keeps the same table and simply sees a new snapshot. It takes 15 to 30 s, so talk over it.\n" +
+  "Query 4 is the cross-platform moment: Cortex scores from Snowflake joined with wait times computed from the Fabric lift scans. Panorama and Glacier gondolas: about 14 min of wait, about half of the reviews negative.\n" +
+  "The report page reads REVIEW_INSIGHTS through the snowflake shortcut. The data agent answers in about 25 s from the same model and names Glacier Gondola, Panorama Gondola and Marmots Chairlift.\n" +
+  "Cost: Cortex draws on the Snowflake trial credits first, and the resource monitor POWDER_DAY_CAP stops everything at 185 credits (sql\\00_cost_cap.sql).");
 
   await actSlide(4, NAMES.acts[4], "2 min", [
     ["Report \"Val Poudreuse - Powder Day Control Room\"", "Latest promotion = Spring skiing · Active promotions = 0"],
@@ -361,7 +348,7 @@ async function main() {
         ["T-SQL on Snowflake tables", "Item STATION » SQL analytics endpoint"],
         ["Fabric tables + shortcut", "Lakehouse LH_STATION » Tables » dbo / snowflake"],
         ["Delta + Iceberg metadata", "lift_scans » … » View files » _delta_log, metadata"],
-        ["Live cell / report", "NB_Resort_Operations / Powder Day Control Room"]] },
+        ["Live cell, report, agent", "NB_Resort_Operations · Control Room · data agent"]] },
     ];
     for (const c of cols) {
       sk.card(c.x, y, w, h, { s: c.a.c, f: c.a.tint, shadow: c.a.shadow, sw: 1.5 });
@@ -386,19 +373,20 @@ async function main() {
       ["The report has not moved after 90 s", "Click Refresh in the report; else semantic model » Refresh now"],
       ["The notebook cell is slow (cold Spark)", "Warm it up before; fallback: show query 3 on existing data"],
       ["A Snowflake query hangs a few seconds", "COMPUTE_WH is auto-resuming, keep talking"],
+      ["The data agent is slow or vague", "Ask the exact question again; fallback: query 4 of act 3"],
       ["Wi-Fi is down", "Phone hotspot, then the backup video"],
       ["Leftovers from a rehearsal", "sql\\99_reset_demo.sql; full rebuild: README » Rebuild the data"],
     ];
-    const h = 0.72;
+    const h = 0.62;
     rows.forEach(([pb, fix], i) => {
-      const y = 1.8 + i * (h + 0.13);
+      const y = 1.8 + i * (h + 0.1);
       sk.card(M, y, W - 2 * M, h, { s: "AEB7BE", f: C.white, sw: 1.1 });
       p.icon(fa.FaExclamationTriangle, C.warn, M + 0.28, y + (h - 0.3) / 2, 0.3);
       p.text(M + 0.78, y, 4.75, h, pb, { face: UIS, size: 14.5, color: C.ink, valign: "middle" });
       sk.arrow(6.25, y + h / 2, 6.95, y + h / 2, { s: C.fab, sw: 1.6 });
       p.text(7.15, y, W - M - 7.15 - 0.25, h, fix, { face: UI, size: 13.5, color: C.ink, valign: "middle" });
     });
-    highlightLine(p, 6.12, "Measured: Fabric to Snowflake in under 5 s  ·  Snowflake to Power BI in 15 to 70 s", 14.5);
+    highlightLine(p, 6.2, "Measured: Fabric to Snowflake in under 5 s  ·  Snowflake to Power BI in 15 to 70 s", 14.5);
     footer(p);
     await p.finish("Latencies were measured on the real environment (scripts test_live_act2.py and test_live_act4.py).\n" +
       "Re-run both scripts after any change: they also reset the demo.");
