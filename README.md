@@ -184,4 +184,5 @@ One-time setup already done (see the [Microsoft documentation](https://learn.mic
 ## Costs
 
 - Fabric F4 capacity in Sweden Central: about €0.68 per hour. Pause it between rehearsals (Azure portal). There is no mirroring in this demo, so no re-seeding after a restart.
-- Snowflake: trial account ($400, 30 days from 2026-11-27). Add a credit card for act 3 (Cortex) and to avoid suspension after 2026-12-27.
+- Snowflake: trial account ($400, 30 days from 2026-11-27). Add a credit card for act 3 (Cortex) and to avoid suspension after 2026-12-27. With a card on file, usage keeps drawing on the free credits first; the card is charged only once they run out or the trial ends.
+- Spending cap: [`sql/00_cost_cap.sql`](sql/00_cost_cap.sql) puts an account-level resource monitor of 185 credits (about $450 in total at $2.40 per credit, Standard edition in Sweden Central). It emails at 50, 75 and 90 %, then suspends every warehouse at 100 %, which also stops Cortex calls since they need a running warehouse. The quota never resets.
