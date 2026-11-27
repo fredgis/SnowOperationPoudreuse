@@ -6,6 +6,10 @@
 
 A live demo set in *Val Poudreuse*, a ski resort that does not exist. Snowflake runs the business side (pass sales, customers, promotions, reviews) and Microsoft Fabric runs the mountain (lift gate scans, weather) and the reporting. Both work on one copy of the data in OneLake, and nothing gets copied from one platform to the other. The resort is made up; the accounts, the tables and the numbers on this page are real.
 
+The whole demo, run end to end in Snowsight and Fabric (5 minutes, with the waits sped up):
+
+https://github.com/user-attachments/assets/e70a79cc-189e-4c96-a83b-7be21f08f97f
+
 ## Four acts, about ten minutes
 
 | Act | What the audience sees | Measured on this setup |
