@@ -15,3 +15,6 @@ secrets.json
 *.p8
 *.pem
 .env
+
+# Demo recordings (they show the real workspace and account names)
+video/
