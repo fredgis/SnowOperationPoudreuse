@@ -1,0 +1,15 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+
+ref table 'Lift Scans'
+ref table 'Pass Sales'
+ref table Reviews
+ref table Lifts
+ref table Customers
+ref table 'Ski Passes'
+ref table Promotions
+ref table Calendar
+ref table Weather

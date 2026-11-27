@@ -1,0 +1,73 @@
+/// Daily weather and snow conditions (Fabric).
+table Weather
+
+	/// Total fresh snowfall, in centimeters.
+	measure 'Total fresh snow (cm)' = SUM(Weather[Fresh snow cm])
+		formatString: #,##0
+		displayFolder: Weather
+
+	/// Average snow depth at the top, in centimeters.
+	measure 'Avg snow depth (cm)' = AVERAGE(Weather[Snow depth cm])
+		formatString: #,##0
+		displayFolder: Weather
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: weather_date
+
+	/// Sunny, Cloudy, Snow or Storm.
+	column Conditions
+		dataType: string
+		summarizeBy: none
+		sourceColumn: conditions
+
+	/// Conditions with an emoji, for fun visuals.
+	column Weather
+		dataType: string
+		summarizeBy: none
+		sourceColumn: conditions_label
+
+	column 'Fresh snow cm'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: fresh_snow_cm
+
+	column 'Snow depth cm'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: snow_depth_cm
+
+	column 'Min temp (°C)'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: temp_min_c
+
+	column 'Max temp (°C)'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: temp_max_c
+
+	column 'Wind (km/h)'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: wind_kmh
+
+	column 'High lifts closed'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: high_lifts_closed
+
+	partition Weather = entity
+		mode: directLake
+		source
+			entityName: weather
+			schemaName: dbo
+			expressionSource: DL_LH_STATION

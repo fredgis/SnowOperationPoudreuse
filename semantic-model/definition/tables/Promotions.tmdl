@@ -1,0 +1,71 @@
+/// Commercial promotions (Snowflake, STATION.PUBLIC.PROMOTIONS). Act 4 adds one live from Snowflake.
+table Promotions
+
+	/// Number of promotions.
+	measure 'Promotion count' = COUNTROWS(Promotions)
+		formatString: #,##0
+		displayFolder: Promotions
+
+	/// Promotions whose status is Active.
+	measure 'Active promotions' = CALCULATE(COUNTROWS(Promotions), Promotions[Status] = "Active") + 0
+		formatString: #,##0
+		displayFolder: Promotions
+
+	/// Name and discount of the most recent promotion, regardless of filters.
+	measure 'Latest promotion' = ```
+			VAR latest = TOPN(1, ALL(Promotions), Promotions[Promo id], DESC)
+			RETURN MAXX(latest, Promotions[Promotion] & " · -" & FORMAT(Promotions[Discount (%)], "0") & "%")
+			```
+		displayFolder: Promotions
+
+	column 'Promo id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: PROMO_ID
+
+	column Code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: PROMO_CODE
+
+	column Promotion
+		dataType: string
+		summarizeBy: none
+		sourceColumn: PROMO_NAME
+
+	column 'Discount (%)'
+		dataType: decimal
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: DISCOUNT_PCT
+
+	column 'Lift id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: LIFT_ID
+
+	column Start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: START_DATE
+
+	column End
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: END_DATE
+
+	column Status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: STATUS
+
+	partition Promotions = entity
+		mode: directLake
+		source
+			entityName: PROMOTIONS
+			schemaName: snowflake
+			expressionSource: DL_LH_STATION

@@ -1,0 +1,78 @@
+{
+  "name": "⛷️ Operation Powder Day",
+  "description": "Snowflake × Microsoft Fabric live demo: one copy of data, two engines, zero pipelines. Follow the acts from left to right; select a task to see its items.",
+  "tasks": [
+    {
+      "type": "get data",
+      "id": "fafbed38-cecc-4a5f-91ed-d571c6f25801",
+      "name": "❄️ Act 1 · Snowflake writes Iceberg",
+      "description": "Snowflake writes 5 Iceberg tables (STATION.PUBLIC) straight into OneLake through the external volume STATION_VOL. Fabric reads the same files: open the item STATION."
+    },
+    {
+      "type": "prepare data",
+      "id": "3b6f8736-f17d-4339-bdf3-b6e75898e756",
+      "name": "⛷️ Act 2 · Spark writes lift data",
+      "description": "NB_Resort_Operations writes lifts, lift_scans, weather and calendar as Delta tables. On stage, run the cell \"Live lift scans\": 500 scans stamped now."
+    },
+    {
+      "type": "store data",
+      "id": "a7c9d034-50a7-483a-bd88-63ccda5ad755",
+      "name": "🏔️ One lake · LH_STATION",
+      "description": "Delta tables in dbo + schema shortcut \"snowflake\" to the Snowflake tables. OneLake also publishes Iceberg metadata, so Snowflake reads dbo with no copy."
+    },
+    {
+      "type": "analyze and train data",
+      "id": "0c59e802-b23c-46b7-9cff-a3f6e216a79a",
+      "name": "🧠 Act 4 · Direct Lake model",
+      "description": "Semantic model Val Poudreuse in Direct Lake: Fabric tables + Snowflake tables through the shortcut. No import, no refresh schedule."
+    },
+    {
+      "type": "develop",
+      "id": "21370ffb-68dc-4e82-a5a6-25703be589cb",
+      "name": "❄️ Act 2 · Snowflake reads Fabric",
+      "description": "In Snowsight: FABRIC_OPS, a catalog-linked database over the OneLake Iceberg REST catalog. Join Fabric lift scans with Snowflake customers: sql/20_demo_act2.sql."
+    },
+    {
+      "type": "visualize",
+      "id": "642039f0-e6dc-473f-b4ae-50a61163604a",
+      "name": "📊 Act 4 · Powder Day Control Room",
+      "description": "The fun report. Insert a promotion in Snowflake (sql/40_demo_act4.sql) and watch it land here in 15 to 45 s."
+    },
+    {
+      "type": "general",
+      "id": "0ac00ff9-9a2f-40b6-9abd-ded09bb49280",
+      "name": "🤖 Act 3 · AI on both sides (bonus)",
+      "description": "Once Cortex AI is enabled on the Snowflake account: AI_SENTIMENT on REVIEWS, then a Fabric data agent over the Val Poudreuse model."
+    }
+  ],
+  "edges": [
+    {
+      "source": "fafbed38-cecc-4a5f-91ed-d571c6f25801",
+      "target": "a7c9d034-50a7-483a-bd88-63ccda5ad755"
+    },
+    {
+      "source": "3b6f8736-f17d-4339-bdf3-b6e75898e756",
+      "target": "a7c9d034-50a7-483a-bd88-63ccda5ad755"
+    },
+    {
+      "source": "a7c9d034-50a7-483a-bd88-63ccda5ad755",
+      "target": "0c59e802-b23c-46b7-9cff-a3f6e216a79a"
+    },
+    {
+      "source": "a7c9d034-50a7-483a-bd88-63ccda5ad755",
+      "target": "21370ffb-68dc-4e82-a5a6-25703be589cb"
+    },
+    {
+      "source": "0c59e802-b23c-46b7-9cff-a3f6e216a79a",
+      "target": "642039f0-e6dc-473f-b4ae-50a61163604a"
+    },
+    {
+      "source": "0c59e802-b23c-46b7-9cff-a3f6e216a79a",
+      "target": "0ac00ff9-9a2f-40b6-9abd-ded09bb49280"
+    },
+    {
+      "source": "21370ffb-68dc-4e82-a5a6-25703be589cb",
+      "target": "0ac00ff9-9a2f-40b6-9abd-ded09bb49280"
+    }
+  ]
+}

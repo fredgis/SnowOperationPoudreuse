@@ -1,0 +1,55 @@
+/// Customer reviews of the lifts. Snowflake Iceberg table (STATION.PUBLIC.REVIEWS), ready for Cortex sentiment analysis.
+table Reviews
+
+	/// Number of customer reviews.
+	measure 'Review count' = COUNTROWS(Reviews)
+		formatString: #,##0
+		displayFolder: Satisfaction
+
+	/// Average rating out of 5.
+	measure 'Avg rating' = AVERAGE(Reviews[Rating])
+		formatString: 0.0
+		displayFolder: Satisfaction
+
+	/// Reviews rated 1 or 2 out of 5.
+	measure 'Negative reviews' = CALCULATE([Review count], Reviews[Rating] <= 2)
+		formatString: #,##0
+		displayFolder: Satisfaction
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: REVIEW_DATE
+
+	column 'Customer id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+	column 'Lift id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: LIFT_ID
+
+	column Rating
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: RATING
+
+	/// Free text written by the customer.
+	column 'Review text'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: REVIEW_TEXT
+
+	partition Reviews = entity
+		mode: directLake
+		source
+			entityName: REVIEWS
+			schemaName: snowflake
+			expressionSource: DL_LH_STATION

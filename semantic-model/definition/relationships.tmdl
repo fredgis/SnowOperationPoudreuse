@@ -1,0 +1,55 @@
+relationship 'Lift Scans Date to Calendar'
+	fromColumn: 'Lift Scans'.Date
+	toColumn: Calendar.Date
+
+relationship 'Lift Scans Date to Weather'
+	fromColumn: 'Lift Scans'.Date
+	toColumn: Weather.Date
+
+relationship 'Lift Scans Lift id to Lifts'
+	fromColumn: 'Lift Scans'.'Lift id'
+	toColumn: Lifts.'Lift id'
+
+relationship 'Lift Scans Customer id to Customers'
+	fromColumn: 'Lift Scans'.'Customer id'
+	toColumn: Customers.'Customer id'
+
+relationship 'Lift Scans Pass id to Ski Passes'
+	fromColumn: 'Lift Scans'.'Pass id'
+	toColumn: 'Ski Passes'.'Pass id'
+
+relationship 'Pass Sales Date to Calendar'
+	fromColumn: 'Pass Sales'.Date
+	toColumn: Calendar.Date
+
+relationship 'Pass Sales Date to Weather'
+	fromColumn: 'Pass Sales'.Date
+	toColumn: Weather.Date
+
+relationship 'Pass Sales Customer id to Customers'
+	fromColumn: 'Pass Sales'.'Customer id'
+	toColumn: Customers.'Customer id'
+
+relationship 'Pass Sales Pass id to Ski Passes'
+	fromColumn: 'Pass Sales'.'Pass id'
+	toColumn: 'Ski Passes'.'Pass id'
+
+relationship 'Pass Sales Promo id to Promotions'
+	fromColumn: 'Pass Sales'.'Promo id'
+	toColumn: Promotions.'Promo id'
+
+relationship 'Promotions Lift id to Lifts'
+	fromColumn: Promotions.'Lift id'
+	toColumn: Lifts.'Lift id'
+
+relationship 'Reviews Date to Calendar'
+	fromColumn: Reviews.Date
+	toColumn: Calendar.Date
+
+relationship 'Reviews Lift id to Lifts'
+	fromColumn: Reviews.'Lift id'
+	toColumn: Lifts.'Lift id'
+
+relationship 'Reviews Customer id to Customers'
+	fromColumn: Reviews.'Customer id'
+	toColumn: Customers.'Customer id'

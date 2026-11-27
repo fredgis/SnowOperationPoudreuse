@@ -1,0 +1,82 @@
+/// Ski pass sales, one row per sale. Snowflake-managed Iceberg table (STATION.PUBLIC.PASS_SALES) stored in OneLake.
+table 'Pass Sales'
+
+	/// Revenue from ski pass sales, taxes included.
+	measure 'Pass revenue' = SUM('Pass Sales'[Amount])
+		formatString: €#,##0
+		displayFolder: Sales
+
+	/// Number of passes sold (one sale can include several passes).
+	measure 'Passes sold' = SUM('Pass Sales'[Quantity])
+		formatString: #,##0
+		displayFolder: Sales
+
+	/// Revenue from sales that used a promotion code.
+	measure 'Promo revenue' = CALCULATE([Pass revenue], KEEPFILTERS(NOT ISBLANK('Pass Sales'[Promo id])))
+		formatString: €#,##0
+		displayFolder: Sales
+
+	/// Share of revenue made with a promotion.
+	measure 'Promo revenue share' = DIVIDE([Promo revenue], [Pass revenue])
+		formatString: 0.0%
+		displayFolder: Sales
+
+	/// Average amount of a sale.
+	measure 'Average basket' = DIVIDE([Pass revenue], COUNTROWS('Pass Sales'))
+		formatString: €#,##0.00
+		displayFolder: Sales
+
+	/// Average pass revenue per selling day: compares days with different weather fairly.
+	measure 'Avg revenue per day' = DIVIDE([Pass revenue], DISTINCTCOUNT('Pass Sales'[Date]))
+		formatString: €#,##0
+		displayFolder: Sales
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: SALE_DATE
+
+	column 'Customer id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+	column 'Pass id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: PASS_ID
+
+	column 'Promo id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: PROMO_ID
+
+	/// Sales channel: Web, Mobile app, Ticket office or Reseller.
+	column Channel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CHANNEL
+
+	column Quantity
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: QUANTITY
+
+	column Amount
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: AMOUNT
+
+	partition 'Pass Sales' = entity
+		mode: directLake
+		source
+			entityName: PASS_SALES
+			schemaName: snowflake
+			expressionSource: DL_LH_STATION

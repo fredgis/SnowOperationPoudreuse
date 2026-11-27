@@ -1,0 +1,61 @@
+/// Lift reference data of Val Poudreuse (Fabric).
+table Lifts
+
+	column 'Lift id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: lift_id
+
+	column Lift
+		dataType: string
+		summarizeBy: none
+		sourceColumn: lift_name
+
+	column 'Lift type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: lift_type
+
+	column Sector
+		dataType: string
+		summarizeBy: none
+		sourceColumn: sector
+
+	/// Usual crowd level: high, medium or low.
+	column 'Crowd level'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: crowd_level
+
+	column 'Base altitude'
+		dataType: int64
+		formatString: #,##0 m
+		summarizeBy: none
+		sourceColumn: base_altitude
+
+	column 'Top altitude'
+		dataType: int64
+		formatString: #,##0 m
+		summarizeBy: none
+		sourceColumn: top_altitude
+
+	column 'Vertical drop'
+		dataType: int64
+		formatString: #,##0 m
+		summarizeBy: none
+		sourceColumn: vertical_drop
+
+	/// Lift capacity in people per hour.
+	column 'Capacity per hour'
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: capacity_per_hour
+
+	partition Lifts = entity
+		mode: directLake
+		source
+			entityName: lifts
+			schemaName: dbo
+			expressionSource: DL_LH_STATION

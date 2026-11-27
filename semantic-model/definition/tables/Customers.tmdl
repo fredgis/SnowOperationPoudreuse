@@ -1,0 +1,37 @@
+/// Resort customers (Snowflake, STATION.PUBLIC.CUSTOMERS).
+table Customers
+
+	column 'Customer id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: CUSTOMER_ID
+
+	column Segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SEGMENT
+
+	column Country
+		dataType: string
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: COUNTRY
+
+	column 'Age band'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: AGE_BAND
+
+	/// True when the customer holds the loyalty card.
+	column 'Loyalty member'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: LOYALTY_MEMBER
+
+	partition Customers = entity
+		mode: directLake
+		source
+			entityName: CUSTOMERS
+			schemaName: snowflake
+			expressionSource: DL_LH_STATION

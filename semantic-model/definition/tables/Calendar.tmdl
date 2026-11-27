@@ -1,0 +1,74 @@
+/// Calendar of the 2025-26 and 2026-27 seasons (Fabric).
+table Calendar
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year
+
+	column 'Month num'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month
+		sortByColumn: 'Month num'
+
+	column 'Year month'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column 'ISO week'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: iso_week
+
+	column 'Weekday num'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: weekday_num
+
+	column Weekday
+		dataType: string
+		summarizeBy: none
+		sourceColumn: weekday
+		sortByColumn: 'Weekday num'
+
+	column Weekend
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column Season
+		dataType: string
+		summarizeBy: none
+		sourceColumn: season
+
+	/// Christmas holidays, Winter holidays, Off-peak or Resort closed.
+	column Period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	partition Calendar = entity
+		mode: directLake
+		source
+			entityName: calendar
+			schemaName: dbo
+			expressionSource: DL_LH_STATION

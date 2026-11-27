@@ -1,0 +1,67 @@
+/// Lift gate scans, one row per scan. Written by Fabric (Spark notebook) to LH_STATION.dbo.lift_scans.
+table 'Lift Scans'
+
+	/// Number of lift gate scans.
+	measure 'Lift scans' = COUNTROWS('Lift Scans')
+		formatString: #,##0
+		displayFolder: Lift traffic
+
+	/// Scans recorded today, added live by the Fabric notebook.
+	measure 'Lift scans today' = CALCULATE([Lift scans], 'Lift Scans'[Date] = TODAY())
+		formatString: #,##0
+		displayFolder: Lift traffic
+
+	/// Number of distinct customers scanned at the lifts.
+	measure 'Unique skiers' = DISTINCTCOUNT('Lift Scans'[Customer id])
+		formatString: #,##0
+		displayFolder: Lift traffic
+
+	/// Average wait time measured at the gate, in minutes.
+	measure 'Avg wait (min)' = AVERAGE('Lift Scans'[Wait min])
+		formatString: 0.0
+		displayFolder: Lift traffic
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: scan_date
+
+	/// Hour of the scan (0-23).
+	column Hour
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: scan_hour
+
+	column 'Lift id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: lift_id
+
+	column 'Customer id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column 'Pass id'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: pass_id
+
+	column 'Wait min'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: wait_min
+
+	partition 'Lift Scans' = entity
+		mode: directLake
+		source
+			entityName: lift_scans
+			schemaName: dbo
+			expressionSource: DL_LH_STATION

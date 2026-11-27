@@ -1,0 +1,7 @@
+{
+  "tenant_id": "<ENTRA_TENANT_ID>",
+  "workspace_id": "<FABRIC_WORKSPACE_ID>",
+  "snowflake_account": "<ORG-ACCOUNT>",
+  "snowflake_user": "<SNOWFLAKE_USER>",
+  "fabric_admin": "<FABRIC_ADMIN_UPN>"
+}

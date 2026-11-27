@@ -1,0 +1,18 @@
+# Python / Node
+__pycache__/
+*.pyc
+node_modules/
+
+# Generated renders and previews (deck\qa_deck.py, scripts\export_report_preview.py)
+deck/render/
+report/preview.pdf
+report/preview.png
+
+# Office lock files
+~$*
+
+# Secrets live outside the repo (%USERPROFILE%\.poudreuse, %USERPROFILE%\.snowflake): never commit them
+secrets.json
+*.p8
+*.pem
+.env
