@@ -1,9 +1,14 @@
-# Operation Powder Day — Snowflake × Microsoft Fabric
+# Operation Powder Day: Snowflake × Microsoft Fabric
 
-A "one copy of data, two engines" demo built around a fictional ski resort, *Val Poudreuse*.
+A live demo built around a fictional ski resort, *Val Poudreuse*, where Snowflake and Microsoft Fabric share one copy of the data in OneLake.
 Snowflake owns the commercial data (sales, customers, promotions, reviews). Fabric owns the operational data (lift gate scans, weather) and the reporting.
 
-The demo guide deck is [`Operation-Powder-Day-demo-guide.pptx`](Operation-Powder-Day-demo-guide.pptx) (speaker notes included).
+Two decks, built by script in the same style and with the same act names:
+
+| File | What it is |
+|---|---|
+| [`Operation-Powder-Day-guide.pptx`](Operation-Powder-Day-guide.pptx) | Presenter guide, 13 slides with speaker notes: what to click, what to say, plan B |
+| [`Operation-Powder-Day-loop.ppsx`](Operation-Powder-Day-loop.ppsx) | Booth loop, 7 slides that play on their own (`.pptx` version next to it for edits) |
 
 ## Architecture
 
@@ -105,21 +110,36 @@ Nothing environment specific is stored in this repo. The scripts read the tenant
 
 **15 min before**: open Snowsight with SQL files `sql\10_demo_act1.sql`, `sql\20_demo_act2.sql` and `sql\40_demo_act4.sql`, the Fabric workspace, the item `STATION`, the report, and the notebook `NB_Resort_Operations` with its Spark session already started (run the first three cells).
 
-1. **Act 1 — Snowflake writes, Fabric reads (2 min)**
+1. **Act 1: Snowflake writes, Fabric reads (2 min)**
    In Snowsight, run `10_demo_act1.sql`: the tables are Iceberg tables and the external volume points to OneLake.
    In Fabric, open item `STATION`, preview `PASS_SALES`, then run a query on its SQL analytics endpoint.
    Message: *Snowflake writes, the data lives in OneLake, Fabric reads it with no copy and no pipeline.*
-2. **Act 2 — Fabric writes, Snowflake reads (3 min)**
+2. **Act 2: Fabric writes, Snowflake reads (3 min)**
    In the notebook, run the "Live lift scans" cell (500 scans timestamped now).
    In Snowsight, run query 5 of `20_demo_act2.sql`: today's scans show up as soon as the cell ends (measured: under 5 s). Then query 3 (Fabric scans × Snowflake customers) and query 4 (Fabric weather × Snowflake sales: powder days sell the most, storms halve revenue).
    Message: *OneLake exposes Delta tables as Iceberg; Snowflake queries them like its own tables.*
-3. **Act 3 — AI on both sides**: coming next (requires Cortex AI on the Snowflake account, i.e. a credit card on the trial). The `REVIEWS` table is ready.
-4. **Act 4 — the "wow" (2 min)**
+3. **Act 3: AI on both sides**: coming next (requires Cortex AI on the Snowflake account, i.e. a credit card on the trial). The `REVIEWS` table is ready.
+4. **Act 4: a promo goes live in Power BI (2 min)**
    With the report open, run `40_demo_act4.sql` in Snowsight (promotion "Powder happy hour -20%" + 300 sales).
-   Back to the report: the "Latest promotion" card, the promotions table and the promo revenue update with no pipeline and no dataset refresh (measured: 15 to 45 s; click **Refresh** in the report if the page has not moved).
+   Back to the report: the "Latest promotion" card, the promotions table and the promo revenue update with no pipeline and no dataset refresh (measured: 15 to 70 s; click **Refresh** in the report if the page has not moved after 90 s).
    Message: *No copy: Power BI reads the Snowflake Iceberg table directly.*
 
 **After each run**: `sql\99_reset_demo.sql` (removes the act 4 promotion).
+
+## Booth loop
+
+`Operation-Powder-Day-loop.ppsx` opens straight into the slideshow: double-click it on the booth laptop, then press **Esc** to stop. It runs in kiosk mode (clicks are ignored, it loops until stopped), and each slide waits 7 to 10 s after its animations, so one loop lasts a bit over a minute. On a TV without PowerPoint, play `Operation-Powder-Day-loop.mp4` on repeat instead (made by `python loop_kiosk.py --video`).
+
+The seven slides: the hook, the two teams, act 1, act 2, act 4 with before and after screenshots of the real report, the measured numbers, and an invitation to the live demo with a QR code to [Use Snowflake with Iceberg tables in OneLake](https://learn.microsoft.com/fabric/onelake/onelake-iceberg-snowflake) on Microsoft Learn.
+
+Photos (all CC0, by DimiTalen on Wikimedia Commons; the captions on the slides say which resort each one really shows):
+
+| Slide | Photo |
+|---|---|
+| 1 | [Val Thorens and Vallon du Lou from Pointe de la Masse](https://commons.wikimedia.org/wiki/File:Val_Thorens_and_Vallon_du_Lou_from_Pointe_de_la_Masse.jpg) |
+| 4 | [Chariande 2 and Chariande Express chairlifts, Samoëns](https://commons.wikimedia.org/wiki/File:Chariande_2_and_Chariande_Express_chairlifts,_Samo%C3%ABns.jpg) |
+| 6 | [Looking down the Mandarines slope, Megève, 2025](https://commons.wikimedia.org/wiki/File:Looking_down_the_Mandarines_slope,_Meg%C3%A8ve,_2025.jpg) |
+| 7 | [Roc du Grand Renard and Aiguille Grive, Les Arcs, 2018](https://commons.wikimedia.org/wiki/File:Roc_du_Grand_Renard_and_Aiguille_Grive,_with_TSF_Charmettoger_and_ski_slopes_in_the_foreground,_Les_Arcs,_2018.jpg) |
 
 ## Rehearse and check
 
@@ -143,14 +163,19 @@ python deploy_taskflow.py                # task flow with the items assigned (se
 python export_report_preview.py          # report\preview.pdf + preview.png
 ```
 
-The deck is generated, then checked by PowerPoint itself (text overflow, overlaps, strokes through text, margins, contrast):
+Both decks are generated, then checked by PowerPoint itself (text overflow, overlaps, strokes through text, margins, contrast). They share `deck/notes_kit.js` (style, real font metrics, act names):
 
 ```powershell
 cd deck
 npm install                              # roughjs, opentype.js (pptxgenjs, sharp, react-icons from NODE_PATH)
-node build_deck.js                       # writes Operation-Powder-Day-demo-guide.pptx
-python qa_deck.py --arch                 # renders deck\render\slide-NN.png and docs\architecture.png
+node build_guide.js                      # Operation-Powder-Day-guide.pptx
+python qa_deck.py --arch                 # renders deck\render\guide\slide-NN.png and docs\architecture.png
+node build_loop.js                       # Operation-Powder-Day-loop.pptx + deck\render\loop\motion.json
+python qa_deck.py ..\Operation-Powder-Day-loop.pptx --render render\loop
+python loop_kiosk.py [--video]           # animations, timings, kiosk mode, .ppsx (and an MP4 with --video)
 ```
+
+The two report screenshots on the loop's act 4 slide come from `python export_report_preview.py ..\deck\booth\act4-before` and, after `python test_live_act4.py --keep`, `...\act4-after` (then run `sql\99_reset_demo.sql`).
 
 Task flows have no public REST API yet: `deploy_taskflow.py` calls the internal endpoint used by the Fabric portal, so it may break when the portal changes. The same flow, without the item assignments, is saved in [`taskflow/operation-powder-day.taskflow.json`](taskflow/operation-powder-day.taskflow.json): in an empty task flow canvas, choose **Import a task flow**, then assign the items by hand (task » **Assign item**).
 

@@ -3,7 +3,9 @@
 Renders every slide with PowerPoint (render/slide-NN.png) and checks, with the real text bounds measured by PowerPoint:
 text overflowing its box, text boxes overlapping each other or an icon, hand-drawn strokes crossing text,
 text outside the safe margins and low contrast between each text run and the pixels behind it.
-Usage: python qa_deck.py [deck.pptx] [--arch]   (--arch also exports slide 4 to docs/architecture.png)
+Usage: python qa_deck.py [deck.pptx] [--render DIR] [--arch]
+  --render: folder with the builder's geometry.json, receives slide-NN.png (default deck/render/guide)
+  --arch:   also exports slide 4 to docs/architecture.png (demo guide only)
 """
 import json
 import os
@@ -13,9 +15,10 @@ import win32com.client
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
-DECK = os.path.abspath(ARGS[0] if ARGS else os.path.join(HERE, "..", "Operation-Powder-Day-demo-guide.pptx"))
-RENDER = os.path.join(HERE, "render")
+OPTS = sys.argv[1:]
+RENDER = os.path.abspath(OPTS[OPTS.index("--render") + 1]) if "--render" in OPTS else os.path.join(HERE, "render", "guide")
+ARGS = [a for i, a in enumerate(OPTS) if not a.startswith("--") and (i == 0 or OPTS[i - 1] != "--render")]
+DECK = os.path.abspath(ARGS[0] if ARGS else os.path.join(HERE, "..", "Operation-Powder-Day-guide.pptx"))
 W, H, PX = 13.333, 7.5, 1600 / 13.333
 
 
