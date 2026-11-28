@@ -27,12 +27,13 @@ The report *Val Poudreuse - Powder Day Control Room* reads the Snowflake and Fab
 
 ![Report page 2, What skiers say: reviews scored by Snowflake Cortex AI next to the wait times computed in Fabric](docs/report-what-skiers-say.png)
 
-Two decks go with the demo. A script generates both in the same "Fabric Notes" style, with the same act names.
+Two decks and a short pitch go with the demo. A script generates both decks in the same "Fabric Notes" style, with the same act names.
 
 | File | What it is |
 |---|---|
 | [`Operation-Powder-Day-guide.pptx`](Operation-Powder-Day-guide.pptx) | Presenter guide, 13 slides with speaker notes: what to click, what to say, what to expect, plan B |
 | [`Operation-Powder-Day-loop.ppsx`](Operation-Powder-Day-loop.ppsx) | Booth loop, 7 slides that play on their own. The `.pptx` next to it is for edits and the `.mp4` is for a TV |
+| [`pitch/Operation-Powder-Day-pitch-en.md`](pitch/Operation-Powder-Day-pitch-en.md) | Mini pitch: the story in 30 seconds and a hook for each act. Also [in French](pitch/Operation-Powder-Day-pitch-fr.md) |
 
 <table>
   <tr>
