@@ -1,6 +1,6 @@
 # Operation Powder Day, the mini pitch
 
-*Version française : [Operation-Powder-Day-pitch-fr.md](Operation-Powder-Day-pitch-fr.md)*
+*Version française : [Operation-Powder-Day-pitch-fr.md](Operation-Powder-Day-pitch-fr.md) · PDF to share: [Operation-Powder-Day-pitch-en.pdf](Operation-Powder-Day-pitch-en.pdf)*
 
 ## In 30 seconds
 

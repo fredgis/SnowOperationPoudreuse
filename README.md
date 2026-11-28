@@ -34,6 +34,7 @@ Two decks and a short pitch go with the demo. A script generates both decks in t
 | [`pitch/Operation-Powder-Day-guide.pptx`](pitch/Operation-Powder-Day-guide.pptx) | Presenter guide, 13 slides with speaker notes: what to click, what to say, what to expect, plan B |
 | [`pitch/Operation-Powder-Day-loop.ppsx`](pitch/Operation-Powder-Day-loop.ppsx) | Booth loop, 7 slides that play on their own. The `.pptx` next to it is for edits and the `.mp4` is for a TV |
 | [`pitch/Operation-Powder-Day-pitch-en.md`](pitch/Operation-Powder-Day-pitch-en.md) | Mini pitch: the story in 30 seconds and a hook for each act. Also [in French](pitch/Operation-Powder-Day-pitch-fr.md) |
+| [`pitch/Operation-Powder-Day-pitch-en.pdf`](pitch/Operation-Powder-Day-pitch-en.pdf) | The same mini pitch as a 4-page PDF to share, with the act images and the links. Also [in French](pitch/Operation-Powder-Day-pitch-fr.pdf) |
 
 <table>
   <tr>
@@ -263,6 +264,7 @@ python qa_deck.py ..\pitch\Operation-Powder-Day-loop.pptx --render render\loop
 python loop_kiosk.py [--video]           # animations, timings, kiosk mode, .ppsx (and an MP4 with --video)
 python build_banner.py                   # docs\banner.jpg, the top of the cover artwork deck\booth\cover.jpg
 python readme_images.py                  # docs\report-*.png and the two slide montages
+python build_pitch_pdf.py                # pitch\Operation-Powder-Day-pitch-en.pdf and -fr.pdf, from the two Markdown pitches
 ```
 
 On the loop's act 4 slide, `deck\booth\act4-before.png` is a copy of `report\preview.png` taken right after a reset. `act4-after.png` comes from `python export_report_preview.py ..\deck\booth\act4-after` after `python test_live_act4.py --keep`; run `sql\99_reset_demo.sql` afterwards.
