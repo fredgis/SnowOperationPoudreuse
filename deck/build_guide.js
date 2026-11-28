@@ -1,6 +1,7 @@
 // Builds the presenter guide, Operation-Powder-Day-guide.pptx: Fabric Notes look (dotted paper, handwritten titles,
 // hand-drawn strokes) on a strict, professional grid. Shared style and measured text boxes: notes_kit.js.
 // Usage: node build_guide.js   (NODE_PATH = global node_modules with pptxgenjs, sharp, react, react-dom, react-icons)
+const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const fa = require("react-icons/fa");
@@ -12,6 +13,7 @@ const { W, H, M, C, NAMES, HAND, UI, UIS, MONO, ACT, textW, lineH, baseline, cap
 const OUT = path.join(__dirname, "..", "pitch", "Operation-Powder-Day-guide.pptx");
 const GEO = path.join(__dirname, "render", "guide", "geometry.json");
 const TOTAL = 13;
+const COVER = "image/jpeg;base64," + fs.readFileSync(path.join(__dirname, "booth", "cover.jpg")).toString("base64");
 const footer = p => kit.footer(p, NAMES.footer, TOTAL);
 
 // ---------- slides ----------
@@ -20,39 +22,10 @@ async function main() {
   let n = 0;
   const page = () => new Page(deck, ++n);
 
-  // 1 ---------- Title
+  // 1 ---------- Cover: the demo artwork, full bleed (deck/booth/cover.jpg)
   {
-    const p = page(), sk = p.sk;
-    let x = M;
-    const by = 1.4, t1 = "Snowflake", t2 = "Microsoft Fabric";
-    p.icon(si.SiSnowflake, C.snow, x, by, 0.42); x += 0.56;
-    p.text(x, by - 0.04, textW(t1, UIS, 15) + 0.1, 0.5, t1, { face: UIS, size: 15, color: C.snowDark, valign: "middle" }); x += textW(t1, UIS, 15) + 0.22;
-    p.text(x, by - 0.04, 0.3, 0.5, "×", { face: UI, size: 16, color: C.soft, valign: "middle", align: "center" }); x += 0.42;
-    p.icon(fa.FaLayerGroup, C.fab, x, by, 0.42); x += 0.56;
-    p.text(x, by - 0.04, textW(t2, UIS, 15) + 0.1, 0.5, t2, { face: UIS, size: 15, color: C.fabDark, valign: "middle" });
-    p.text(M, 2.17, 6.6, 0.32, "Live demo guide", { face: UIS, size: 13, color: C.soft });
-    const opTop = 2.43, opBase = opTop + baseline(40);
-    p.text(M, opTop, 6.6, lineH(HAND, 40), "Operation", { face: HAND, bold: true, size: 40, ov: true });
-    const pd = 54, pdW = textW("Powder Day", HAND, pd, true), cap = capH(HAND, pd, true);
-    const pdBase = opBase + 0.26 + cap, pdTop = pdBase - baseline(pd);
-    sk.highlight(M + 0.1, pdBase - cap * 0.42, pdW - 0.32, cap * 0.42 + 0.06);
-    p.text(M, pdTop, 6.8, lineH(HAND, pd), "Powder Day", { face: HAND, bold: true, size: pd, ov: true });
-    const subY = pdBase + 0.45, sub = "Snowflake and Fabric share one copy of the data.";
-    p.text(M, subY, 6.7, 0.45, sub, { face: UI, size: fitSize(sub, UI, false, 6.6, 21, 16), color: C.ink });
-    let cx = M;
-    for (const label of ["4 acts", "about 10 minutes", "all live, no video"]) cx += pill(p, cx, subY + 0.75, label, { s: C.soft, f: C.white, dark: C.ink, size: 13 }) + 0.16;
-    p.text(M, 6.2, 6.6, 0.5, "Val Poudreuse is a fictional ski resort. The Snowflake and Fabric accounts are real.", { face: HAND, size: 13, color: C.soft });
-    // illustration: two peaks with ski tracks, OneLake at their feet holding both engines
-    sk.poly([[9.95, 4.95], [11.35, 2.25], [12.7, 4.95]], { f: "E6EEF3", s: "6F8899", sw: 1.4, qa: false });
-    sk.poly([[11.35, 2.25], [11.0, 2.92], [11.16, 2.8], [11.3, 3.0], [11.48, 2.82], [11.68, 2.92]], { f: C.white, s: "6F8899", sw: 1.2, qa: false });
-    sk.poly([[7.85, 4.95], [9.8, 1.6], [11.75, 4.95]], { f: "D5E4EE", s: "4F6B7D", sw: 1.5, qa: false });
-    sk.poly([[9.8, 1.6], [9.27, 2.51], [9.48, 2.37], [9.66, 2.62], [9.86, 2.4], [10.08, 2.61], [10.33, 2.51]], { f: C.white, s: "4F6B7D", sw: 1.2, qa: false });
-    sk.curve([[9.95, 2.8], [9.7, 3.3], [10.2, 3.8], [9.95, 4.3], [10.35, 4.8]], { s: "7F9AAB", sw: 1.3, dash: [4, 4], qa: false });
-    sk.curve([[10.05, 2.8], [9.82, 3.3], [10.32, 3.8], [10.07, 4.3], [10.47, 4.8]], { s: "7F9AAB", sw: 1.3, dash: [4, 4], qa: false });
-    sk.ellipse(10.28, 5.32, 4.3, 0.95, { f: C.mint, s: C.fab, sw: 1.6, qa: false });
-    p.text(9.18, 5.04, 2.2, 0.56, "OneLake", { face: HAND, bold: true, size: 19, color: C.fabDark, align: "center", valign: "middle" });
-    iconBadge(p, 8.78, 5.32, 0.56, si.SiSnowflake, C.snow);
-    iconBadge(p, 11.78, 5.32, 0.56, fa.FaLayerGroup, C.fab);
+    const p = page();
+    p.picture(COVER, 0, 0, W, H, { name: "cover", qa: false });
     await p.finish("Opening line: \"Today, a ski resort. Snowflake runs the business side, Fabric runs the mountain. And they share ONE copy of the data.\"\n" +
       "Promise the audience: no slides during the demo itself, only live product. This deck is your crib sheet.");
   }

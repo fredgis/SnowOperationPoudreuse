@@ -102,29 +102,13 @@ async function main() {
   let n = 0;
   const page = () => new Page(deck, ++n);
 
-  // 1 ---------- The hook
+  // 1 ---------- Cover: the demo artwork, full bleed (deck/booth/cover.jpg)
   {
     const p = page();
-    let x = M; const by = 0.95;
-    p.icon(si.SiSnowflake, C.snow, x, by, 0.46); x += 0.6;
-    p.text(x, by - 0.04, textW("Snowflake", UIS, 17) + 0.1, 0.54, "Snowflake", { face: UIS, size: 17, color: C.snowDark, valign: "middle" }); x += textW("Snowflake", UIS, 17) + 0.22;
-    p.text(x, by - 0.04, 0.3, 0.54, "×", { face: UI, size: 18, color: C.soft, valign: "middle", align: "center" }); x += 0.42;
-    p.icon(fa.FaLayerGroup, C.fab, x, by, 0.46); x += 0.6;
-    p.text(x, by - 0.04, textW("Microsoft Fabric", UIS, 17) + 0.1, 0.54, "Microsoft Fabric", { face: UIS, size: 17, color: C.fabDark, valign: "middle" });
-    const opTop = 2.3, pd = 60, cap = capH(HAND, pd, true);
-    p.text(M, opTop, 6.4, lineH(HAND, 44), "Operation", { face: HAND, bold: true, size: 44, ov: true });
-    const pdBase = opTop + baseline(44) + 0.3 + cap, pdTop = pdBase - baseline(pd);
-    underline(p.layer("s1-hl"), M, pdTop, pd, "Powder Day");
-    p.text(M, pdTop, 6.6, lineH(HAND, pd), "Powder Day", { face: HAND, bold: true, size: pd, ov: true });
-    const sub = "Snowflake and Microsoft Fabric share one copy of the data.";
-    p.text(M, pdBase + 0.5, 6.3, 0.9, sub, { face: UI, size: 22, color: C.ink });
-    p.text(M, pdBase + 1.5, 6.3, 0.5, "Live demo at this booth, about 10 minutes.", { face: HAND, size: 18, color: C.fabDark, name: "s1-cta" });
-    await print(p, path.join(ASSETS, "photos", "hero.jpg"), { x: 7.05, y: 0.7, w: 5.1, aspect: 4 / 3, angle: 3, name: "s1-photo",
-      caption: "Val Poudreuse is fictional.\nThis is Val Thorens.", credit: "hero" });
-    footer(p);
-    plan(7, [{ prefix: "s1-photo", effect: "fade", duration: 0.7 }, { prefix: "s1-hl", effect: "wipe", duration: 0.6, delay: 0.2 },
-      { prefix: "s1-cta", effect: "fade", duration: 0.5, delay: 0.3 }]);
-    await p.finish(`Photo: ${PHOTOS.hero.title}, ${PHOTOS.hero.author}, ${PHOTOS.hero.license}, ${PHOTOS.hero.source}`);
+    const cover = "image/jpeg;base64," + fs.readFileSync(path.join(ASSETS, "cover.jpg")).toString("base64");
+    p.picture(cover, 0, 0, W, kit.H, { name: "s1-cover", qa: false });
+    plan(9, [{ prefix: "s1-cover", effect: "fade", duration: 1.0 }]);
+    await p.finish("Cover artwork of the demo.");
   }
 
   // 2 ---------- Two teams, one copy of the data

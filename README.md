@@ -213,15 +213,15 @@ Nothing environment specific is stored in this repo. The scripts read the tenant
 
 ## Booth loop
 
-[`pitch/Operation-Powder-Day-loop.ppsx`](pitch/Operation-Powder-Day-loop.ppsx) opens straight into the slideshow: double-click it on the booth laptop, then press **Esc** to stop. It runs in kiosk mode (clicks are ignored and it loops until stopped), and each slide waits 7 to 11 s after its animations, so one loop lasts a bit over a minute. On a TV without PowerPoint, play [`pitch/Operation-Powder-Day-loop.mp4`](pitch/Operation-Powder-Day-loop.mp4) on repeat instead (made by `python loop_kiosk.py --video`).
+[`pitch/Operation-Powder-Day-loop.ppsx`](pitch/Operation-Powder-Day-loop.ppsx) opens straight into the slideshow: double-click it on the booth laptop, then press **Esc** to stop. It runs in kiosk mode (clicks are ignored and it loops until stopped), and each slide waits 8 to 11 s after its animations, so one loop lasts a bit over a minute. On a TV without PowerPoint, play [`pitch/Operation-Powder-Day-loop.mp4`](pitch/Operation-Powder-Day-loop.mp4) on repeat instead (made by `python loop_kiosk.py --video`).
 
-The seven slides are the hook, the two teams, act 1, act 2, act 3 with a real review scored by Cortex and the real answer of the data agent, act 4 with before and after screenshots of the real report, and an invitation to the live demo. The last slide has a QR code to [Use Snowflake with Iceberg tables in OneLake](https://learn.microsoft.com/fabric/onelake/onelake-iceberg-snowflake) on Microsoft Learn.
+The seven slides are the cover artwork (also slide 1 of the guide, from `deck/booth/cover.jpg`), the two teams, act 1, act 2, act 3 with a real review scored by Cortex and the real answer of the data agent, act 4 with before and after screenshots of the real report, and an invitation to the live demo. The last slide has a QR code to [Use Snowflake with Iceberg tables in OneLake](https://learn.microsoft.com/fabric/onelake/onelake-iceberg-snowflake) on Microsoft Learn.
 
 The photos are all CC0, by DimiTalen on Wikimedia Commons. The captions on the slides say which resort each one really shows.
 
 | Where | Photo |
 |---|---|
-| Slide 1 and the banner above | [Val Thorens and Vallon du Lou from Pointe de la Masse](https://commons.wikimedia.org/wiki/File:Val_Thorens_and_Vallon_du_Lou_from_Pointe_de_la_Masse.jpg) |
+| The banner above | [Val Thorens and Vallon du Lou from Pointe de la Masse](https://commons.wikimedia.org/wiki/File:Val_Thorens_and_Vallon_du_Lou_from_Pointe_de_la_Masse.jpg) |
 | Slide 4 | [Chariande 2 and Chariande Express chairlifts, Samoëns](https://commons.wikimedia.org/wiki/File:Chariande_2_and_Chariande_Express_chairlifts,_Samo%C3%ABns.jpg) |
 | Slide 7 | [Roc du Grand Renard and Aiguille Grive, Les Arcs, 2018](https://commons.wikimedia.org/wiki/File:Roc_du_Grand_Renard_and_Aiguille_Grive,_with_TSF_Charmettoger_and_ski_slopes_in_the_foreground,_Les_Arcs,_2018.jpg) |
 
