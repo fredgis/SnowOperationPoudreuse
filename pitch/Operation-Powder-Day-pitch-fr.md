@@ -18,7 +18,7 @@ La question de la démo est simple : comment ces deux équipes travaillent-elles
 
 > « Snowflake écrit ses tables, et elles sont déjà dans Fabric. »
 
-Les tables commerciales sont des tables Iceberg gérées par Snowflake, mais leurs fichiers sont stockés dans OneLake. Dans Fabric, l'item STATION les lit sur place : on affiche la table des ventes, puis on l'interroge en T-SQL. On retrouve exactement les mêmes lignes des deux côtés, et personne n'a exporté quoi que ce soit.
+Les tables commerciales sont des tables Iceberg gérées par Snowflake, mais leurs fichiers sont stockés dans OneLake, dans un item Fabric appelé STATION. C'est un item « Snowflake database » : un emplacement OneLake où seul Snowflake écrit, et où OneLake ajoute un journal Delta virtuel à côté des fichiers Iceberg pour que Fabric puisse les lire. Dans Fabric, on affiche la table des ventes, puis on l'interroge en T-SQL. On retrouve exactement les mêmes lignes des deux côtés, et personne n'a exporté quoi que ce soit.
 
 ## Acte 2 · Fabric écrit, Snowflake lit
 
@@ -26,7 +26,7 @@ Les tables commerciales sont des tables Iceberg gérées par Snowflake, mais leu
 
 > « Et dans l'autre sens, ça marche aussi ? »
 
-Un notebook Spark ajoute 500 passages aux remontées, horodatés à l'instant. Moins de 5 secondes plus tard, Snowflake les compte, parce que OneLake expose les tables Delta de Fabric au format Iceberg. Une seule requête croise ensuite les remontées de Fabric avec les clients de Snowflake : les familles attendent 14 minutes au Glacier Gondola. Le même genre de jointure montre qu'un jour de neige rapporte environ deux fois plus qu'un jour de tempête.
+Un notebook Spark ajoute 500 passages aux remontées, horodatés à l'instant, dans une table Delta du lakehouse. OneLake publie des métadonnées Iceberg pour cette table, et Snowflake la lit via le catalogue Iceberg REST de OneLake : moins de 5 secondes plus tard, les nouveaux passages sont dans le compte de Snowflake. Une seule requête croise ensuite les remontées de Fabric avec les clients de Snowflake : les familles attendent 14 minutes au Glacier Gondola. Le même genre de jointure montre qu'un jour de neige rapporte environ deux fois plus qu'un jour de tempête.
 
 ## Acte 3 · L'IA des deux côtés
 
@@ -34,7 +34,7 @@ Un notebook Spark ajoute 500 passages aux remontées, horodatés à l'instant. M
 
 > « 400 avis de skieurs, et personne n'a le temps de les lire. »
 
-Cortex AI les lit dans Snowflake et donne à chaque avis un sentiment et un sujet, en une vingtaine de secondes. Le résultat est écrit en Iceberg dans OneLake, si bien que le rapport Power BI et l'agent de données Fabric s'en servent tout de suite. On demande à l'agent quelles remontées cumulent attente et mauvais avis. Il répond le Glacier et le Panorama : 14 minutes d'attente et presque un avis sur deux négatif. Au passage, les 44 avis qui parlent de pannes sont tous négatifs.
+Cortex AI les lit dans Snowflake et donne à chaque avis un sentiment et un sujet, en une vingtaine de secondes. Les scores atterrissent dans REVIEW_INSIGHTS, une table Iceberg de plus dans l'item Snowflake database : OneLake lui ajoute sa vue Delta comme aux autres, et le rapport Power BI comme l'agent de données Fabric s'en servent tout de suite. On demande à l'agent quelles remontées cumulent attente et mauvais avis. Il répond le Glacier et le Panorama : 14 minutes d'attente et presque un avis sur deux négatif. Au passage, les 44 avis qui parlent de pannes sont tous négatifs.
 
 ## Acte 4 · Une promo en direct dans Power BI
 
@@ -42,7 +42,7 @@ Cortex AI les lit dans Snowflake et donne à chaque avis un sentiment et un suje
 
 > « On lance une promo dans Snowflake, et on regarde le rapport. »
 
-Le rapport affiche la dernière promotion de la saison. On insère dans Snowflake « Powder happy hour, -20 % » et 300 ventes. Power BI lit cette table Iceberg en Direct Lake, donc il n'y a ni import ni rafraîchissement de dataset à attendre. Entre 15 et 70 secondes plus tard (une vingtaine lors de l'enregistrement), la carte du rapport change.
+Le rapport affiche la dernière promotion de la saison. On insère dans Snowflake « Powder happy hour, -20 % » et 300 ventes. L'insertion crée un nouveau snapshot Iceberg, OneLake met à jour le journal Delta virtuel, et le modèle Power BI en Direct Lake se recale tout seul sur la nouvelle version : il n'y a ni import ni rafraîchissement de dataset à attendre. Entre 15 et 70 secondes plus tard (une vingtaine lors de l'enregistrement), la carte du rapport change.
 
 ## Pour finir
 

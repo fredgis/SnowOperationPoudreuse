@@ -18,7 +18,7 @@ The demo asks one question: how do these two teams work on each other's data wit
 
 > "Snowflake writes its tables, and they are already in Fabric."
 
-The sales tables are Iceberg tables managed by Snowflake, but their files are stored in OneLake. In Fabric, the STATION item reads them where they are: we open the sales table, then query it in T-SQL. Both sides show exactly the same rows, and nobody exported anything.
+The sales tables are Iceberg tables managed by Snowflake, but their files are stored in OneLake, in a Fabric item called STATION. It is a Snowflake database item: a OneLake location that only Snowflake writes to, where OneLake adds a virtual Delta log next to the Iceberg files so that Fabric can read them. In Fabric we open the sales table, then query it in T-SQL. Both sides show exactly the same rows, and nobody exported anything.
 
 ## Act 2 · Fabric writes, Snowflake reads
 
@@ -26,7 +26,7 @@ The sales tables are Iceberg tables managed by Snowflake, but their files are st
 
 > "Does it work the other way around?"
 
-A Spark notebook adds 500 lift gate scans, stamped with the current time. Less than 5 seconds later Snowflake counts them, because OneLake exposes Fabric's Delta tables in Iceberg format. A single query then joins Fabric's lift scans with Snowflake's customers: families wait 14 minutes at the Glacier Gondola. The same kind of join shows that a snow day brings in about twice the revenue of a storm day.
+A Spark notebook adds 500 lift gate scans, stamped with the current time, to a Delta table in the lakehouse. OneLake publishes Iceberg metadata for that table and Snowflake reads it through OneLake's Iceberg REST catalog, so less than 5 seconds later the new scans are in Snowflake's count. A single query then joins Fabric's lift scans with Snowflake's customers: families wait 14 minutes at the Glacier Gondola. The same kind of join shows that a snow day brings in about twice the revenue of a storm day.
 
 ## Act 3 · AI on both sides
 
@@ -34,7 +34,7 @@ A Spark notebook adds 500 lift gate scans, stamped with the current time. Less t
 
 > "400 skier reviews, and nobody has time to read them."
 
-Cortex AI reads them inside Snowflake and gives each review a sentiment and a topic, in about twenty seconds. The result is written as an Iceberg table in OneLake, so the Power BI report and the Fabric data agent can use it right away. We ask the agent which lifts combine long waits and bad reviews. It names the Glacier and Panorama gondolas: 14 minutes of wait and close to one review in two negative. All 44 reviews about breakdowns are negative, by the way.
+Cortex AI reads them inside Snowflake and gives each review a sentiment and a topic, in about twenty seconds. The scores land in REVIEW_INSIGHTS, one more Iceberg table in the Snowflake database item, so OneLake gives it a Delta view like the others and the Power BI report and the Fabric data agent can use it right away. We ask the agent which lifts combine long waits and bad reviews. It names the Glacier and Panorama gondolas: 14 minutes of wait and close to one review in two negative. All 44 reviews about breakdowns are negative, by the way.
 
 ## Act 4 · A promo goes live in Power BI
 
@@ -42,7 +42,7 @@ Cortex AI reads them inside Snowflake and gives each review a sentiment and a to
 
 > "We launch a promotion in Snowflake and watch the report."
 
-The report shows the season's latest promotion. In Snowflake we insert "Powder happy hour, -20%" and 300 sales. Power BI reads that Iceberg table in Direct Lake, so there is no import and no dataset refresh to wait for. Between 15 and 70 seconds later (about 20 in the recording), the card on the report changes.
+The report shows the season's latest promotion. In Snowflake we insert "Powder happy hour, -20%" and 300 sales. The insert creates a new Iceberg snapshot, OneLake updates the virtual Delta log, and the Power BI model in Direct Lake picks up the new version by itself, so there is no import and no dataset refresh to wait for. Between 15 and 70 seconds later (about 20 in the recording), the card on the report changes.
 
 ## To wrap up
 
