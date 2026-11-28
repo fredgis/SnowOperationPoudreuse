@@ -158,7 +158,7 @@ On a trial account, add a credit card first (**Admin » Billing**), otherwise th
 
 1. Run [`sql/00_cost_cap.sql`](sql/00_cost_cap.sql) after setting the credit quota to your budget: it creates a resource monitor and sets `COMPUTE_WH` to suspend after 60 seconds.
 2. In Snowsight, **Projects » Workspaces**, create the files `10_demo_act1.sql`, `20_demo_act2.sql`, `30_demo_act3.sql` and `40_demo_act4.sql`, and paste the matching files from `sql\`. For the act 3 and act 4 files, set the database context to `STATION.PUBLIC`.
-3. Rehearse with the [presenter guide](Operation-Powder-Day-guide.pptx), and run `sql\99_reset_demo.sql` after each run.
+3. Rehearse with the [presenter guide](pitch/Operation-Powder-Day-guide.pptx), and run `sql\99_reset_demo.sql` after each run.
 
 ## 10. Check that everything works
 

@@ -17,7 +17,7 @@ import zipfile
 import win32com.client
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PPTX = os.path.abspath(os.path.join(HERE, "..", "Operation-Powder-Day-loop.pptx"))
+PPTX = os.path.abspath(os.path.join(HERE, "..", "pitch", "Operation-Powder-Day-loop.pptx"))
 PPSX = PPTX.replace(".pptx", ".ppsx")
 MP4 = PPTX.replace(".pptx", ".mp4")
 MOTION = os.path.join(HERE, "render", "loop", "motion.json")

@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OPTS = sys.argv[1:]
 RENDER = os.path.abspath(OPTS[OPTS.index("--render") + 1]) if "--render" in OPTS else os.path.join(HERE, "render", "guide")
 ARGS = [a for i, a in enumerate(OPTS) if not a.startswith("--") and (i == 0 or OPTS[i - 1] != "--render")]
-DECK = os.path.abspath(ARGS[0] if ARGS else os.path.join(HERE, "..", "Operation-Powder-Day-guide.pptx"))
+DECK = os.path.abspath(ARGS[0] if ARGS else os.path.join(HERE, "..", "pitch", "Operation-Powder-Day-guide.pptx"))
 W, H, PX = 13.333, 7.5, 1600 / 13.333
 
 

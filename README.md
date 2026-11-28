@@ -31,8 +31,8 @@ Two decks and a short pitch go with the demo. A script generates both decks in t
 
 | File | What it is |
 |---|---|
-| [`Operation-Powder-Day-guide.pptx`](Operation-Powder-Day-guide.pptx) | Presenter guide, 13 slides with speaker notes: what to click, what to say, what to expect, plan B |
-| [`Operation-Powder-Day-loop.ppsx`](Operation-Powder-Day-loop.ppsx) | Booth loop, 7 slides that play on their own. The `.pptx` next to it is for edits and the `.mp4` is for a TV |
+| [`pitch/Operation-Powder-Day-guide.pptx`](pitch/Operation-Powder-Day-guide.pptx) | Presenter guide, 13 slides with speaker notes: what to click, what to say, what to expect, plan B |
+| [`pitch/Operation-Powder-Day-loop.ppsx`](pitch/Operation-Powder-Day-loop.ppsx) | Booth loop, 7 slides that play on their own. The `.pptx` next to it is for edits and the `.mp4` is for a TV |
 | [`pitch/Operation-Powder-Day-pitch-en.md`](pitch/Operation-Powder-Day-pitch-en.md) | Mini pitch: the story in 30 seconds and a hook for each act. Also [in French](pitch/Operation-Powder-Day-pitch-fr.md) |
 
 <table>
@@ -213,7 +213,7 @@ Nothing environment specific is stored in this repo. The scripts read the tenant
 
 ## Booth loop
 
-`Operation-Powder-Day-loop.ppsx` opens straight into the slideshow: double-click it on the booth laptop, then press **Esc** to stop. It runs in kiosk mode (clicks are ignored and it loops until stopped), and each slide waits 7 to 11 s after its animations, so one loop lasts a bit over a minute. On a TV without PowerPoint, play `Operation-Powder-Day-loop.mp4` on repeat instead (made by `python loop_kiosk.py --video`).
+[`pitch/Operation-Powder-Day-loop.ppsx`](pitch/Operation-Powder-Day-loop.ppsx) opens straight into the slideshow: double-click it on the booth laptop, then press **Esc** to stop. It runs in kiosk mode (clicks are ignored and it loops until stopped), and each slide waits 7 to 11 s after its animations, so one loop lasts a bit over a minute. On a TV without PowerPoint, play [`pitch/Operation-Powder-Day-loop.mp4`](pitch/Operation-Powder-Day-loop.mp4) on repeat instead (made by `python loop_kiosk.py --video`).
 
 The seven slides are the hook, the two teams, act 1, act 2, act 3 with a real review scored by Cortex and the real answer of the data agent, act 4 with before and after screenshots of the real report, and an invitation to the live demo. The last slide has a QR code to [Use Snowflake with Iceberg tables in OneLake](https://learn.microsoft.com/fabric/onelake/onelake-iceberg-snowflake) on Microsoft Learn.
 
@@ -257,10 +257,10 @@ Both decks are generated, then checked by PowerPoint itself (text overflow, over
 ```powershell
 cd deck
 npm install                              # roughjs, opentype.js (pptxgenjs, sharp, react-icons from NODE_PATH)
-node build_guide.js                      # Operation-Powder-Day-guide.pptx
+node build_guide.js                      # pitch\Operation-Powder-Day-guide.pptx
 python qa_deck.py --arch                 # renders deck\render\guide\slide-NN.png and docs\architecture.png
-node build_loop.js                       # Operation-Powder-Day-loop.pptx + deck\render\loop\motion.json
-python qa_deck.py ..\Operation-Powder-Day-loop.pptx --render render\loop
+node build_loop.js                       # pitch\Operation-Powder-Day-loop.pptx + deck\render\loop\motion.json
+python qa_deck.py ..\pitch\Operation-Powder-Day-loop.pptx --render render\loop
 python loop_kiosk.py [--video]           # animations, timings, kiosk mode, .ppsx (and an MP4 with --video)
 node build_banner.js                     # README banner, deck\render\banner\banner.pptx
 python export_banner.py                  # docs\banner.jpg, rendered by PowerPoint

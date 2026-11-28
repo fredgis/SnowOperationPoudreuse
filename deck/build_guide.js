@@ -9,7 +9,7 @@ const kit = require("./notes_kit");
 const { W, H, M, C, NAMES, HAND, UI, UIS, MONO, ACT, textW, lineH, baseline, capH, wrap, fitSize, Page,
   header, pill, badge, iconBadge, cardHeader, chips, highlightLine } = kit;
 
-const OUT = path.join(__dirname, "..", "Operation-Powder-Day-guide.pptx");
+const OUT = path.join(__dirname, "..", "pitch", "Operation-Powder-Day-guide.pptx");
 const GEO = path.join(__dirname, "render", "guide", "geometry.json");
 const TOTAL = 13;
 const footer = p => kit.footer(p, NAMES.footer, TOTAL);

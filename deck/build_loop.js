@@ -11,7 +11,7 @@ const si = require("react-icons/si");
 const kit = require("./notes_kit");
 const { W, M, DPI, C, NAMES, HAND, UI, UIS, textW, lineH, baseline, capH, fitSize, Page } = kit;
 
-const OUT = path.join(__dirname, "..", "Operation-Powder-Day-loop.pptx");
+const OUT = path.join(__dirname, "..", "pitch", "Operation-Powder-Day-loop.pptx");
 const RENDER = path.join(__dirname, "render", "loop");
 const ASSETS = path.join(__dirname, "booth");
 const PHOTOS = JSON.parse(fs.readFileSync(path.join(ASSETS, "photos", "credits.json"), "utf8"));
