@@ -97,6 +97,19 @@ Act 3 adds one table. Cortex AI reads `REVIEWS` and writes a sentiment and a top
 
 Three Entra ID identities hold it together. The Snowflake multitenant app writes to OneLake (Contributor on the workspace). The app `Poudreuse-Snowflake-OneLake-IRC` reads the Iceberg REST catalog with a client secret. The Fabric connection `Snowflake-Poudreuse` signs in as the Snowflake service user `SVC_FABRIC_ICEBERG_METADATA`.
 
+## How each platform reads the other's tables
+
+Two Fabric items do the work, one per direction. In both, OneLake keeps the files the writer produced and adds the metadata of the other table format next to them. No data is copied.
+
+| Item | Written by | Native format | View added by OneLake | Read by |
+|---|---|---|---|---|
+| `STATION` (Snowflake database item) | Snowflake | Iceberg | Delta | Fabric: SQL analytics endpoint, Spark, Power BI |
+| `LH_STATION` (lakehouse) | Fabric Spark | Delta | Iceberg | Snowflake, through `FABRIC_OPS` |
+
+The Snowflake database item is a OneLake location that only Snowflake writes to. The external volume `STATION_VOL` points at it, so Snowflake stores the Parquet files and the Iceberg metadata of its tables there, and OneLake adds a virtual Delta log that the Fabric engines read. Fabric keeps its list of tables in sync through the Snowflake connection, with a `SHOW ICEBERG TABLES` every 5 minutes (a metadata command that does not wake the warehouse). Snowflake stays the owner of the catalog (`CATALOG = 'SNOWFLAKE'`) and Fabric never writes into the item. It looks like a mirrored database, except that nothing is mirrored: the files Fabric reads are the ones Snowflake wrote.
+
+The lakehouse covers the other direction. Spark writes Delta tables, OneLake publishes Iceberg metadata for them, and Snowflake reads them through the OneLake Iceberg REST catalog as the catalog-linked database `FABRIC_OPS`. There, Fabric owns the tables and Snowflake only reads them.
+
 ## What act 3 returns
 
 Query 3 of [`sql/30_demo_act3.sql`](sql/30_demo_act3.sql) counts what skiers complain about, with the topic from `AI_CLASSIFY` and the sentiment from `AI_SENTIMENT`:
