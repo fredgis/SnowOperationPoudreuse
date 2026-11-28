@@ -236,6 +236,8 @@ python test_live_act4.py   # measures Snowflake -> Power BI, then resets
 
 ## Rebuild the data
 
+These commands rebuild the data in the environment that is already set up. To set the demo up from scratch in another tenant and Snowflake account, follow [INSTALL.md](INSTALL.md).
+
 ```powershell
 cd scripts
 python deploy_notebook.py --run init     # Fabric data (2025-26 season)
@@ -269,7 +271,7 @@ On the loop's act 4 slide, `deck\booth\act4-before.png` is a copy of `report\pre
 
 Task flows have no public REST API yet: `deploy_taskflow.py` calls the internal endpoint used by the Fabric portal, so it may break when the portal changes. The same flow, without the item assignments, is saved in [`taskflow/operation-powder-day.taskflow.json`](taskflow/operation-powder-day.taskflow.json): in an empty task flow canvas, choose **Import a task flow**, then assign the items by hand (task » **Assign item**).
 
-One-time setup already done (see the [Microsoft documentation](https://learn.microsoft.com/fabric/onelake/snowflake/create-snowflake-database-item)): role `R_ICEBERG_METADATA` and user `SVC_FABRIC_ICEBERG_METADATA`, Fabric connection `Snowflake-Poudreuse`, Snowflake database item `STATION`, external volume `STATION_VOL`, consent of the Snowflake multitenant app (Contributor on the workspace and user of the connection), schema shortcut `snowflake` in `LH_STATION`.
+One-time setup already done (steps 4, 5 and 8 of [INSTALL.md](INSTALL.md)): role `R_ICEBERG_METADATA` and user `SVC_FABRIC_ICEBERG_METADATA`, Fabric connection `Snowflake-Poudreuse`, Snowflake database item `STATION`, external volume `STATION_VOL`, consent of the Snowflake multitenant app (Contributor on the workspace and user of the connection), schema shortcut `snowflake` in `LH_STATION`.
 
 ## Costs
 
