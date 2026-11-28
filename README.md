@@ -221,7 +221,6 @@ The photos are all CC0, by DimiTalen on Wikimedia Commons. The captions on the s
 
 | Where | Photo |
 |---|---|
-| The banner above | [Val Thorens and Vallon du Lou from Pointe de la Masse](https://commons.wikimedia.org/wiki/File:Val_Thorens_and_Vallon_du_Lou_from_Pointe_de_la_Masse.jpg) |
 | Slide 4 | [Chariande 2 and Chariande Express chairlifts, Samoëns](https://commons.wikimedia.org/wiki/File:Chariande_2_and_Chariande_Express_chairlifts,_Samo%C3%ABns.jpg) |
 | Slide 7 | [Roc du Grand Renard and Aiguille Grive, Les Arcs, 2018](https://commons.wikimedia.org/wiki/File:Roc_du_Grand_Renard_and_Aiguille_Grive,_with_TSF_Charmettoger_and_ski_slopes_in_the_foreground,_Les_Arcs,_2018.jpg) |
 
@@ -262,8 +261,7 @@ python qa_deck.py --arch                 # renders deck\render\guide\slide-NN.pn
 node build_loop.js                       # pitch\Operation-Powder-Day-loop.pptx + deck\render\loop\motion.json
 python qa_deck.py ..\pitch\Operation-Powder-Day-loop.pptx --render render\loop
 python loop_kiosk.py [--video]           # animations, timings, kiosk mode, .ppsx (and an MP4 with --video)
-node build_banner.js                     # README banner, deck\render\banner\banner.pptx
-python export_banner.py                  # docs\banner.jpg, rendered by PowerPoint
+python build_banner.py                   # docs\banner.jpg, the top of the cover artwork deck\booth\cover.jpg
 python readme_images.py                  # docs\report-*.png and the two slide montages
 ```
 
