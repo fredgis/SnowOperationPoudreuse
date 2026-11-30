@@ -111,6 +111,53 @@ The Snowflake database item is a OneLake location that only Snowflake writes to.
 
 The lakehouse covers the other direction. Spark writes Delta tables, OneLake publishes Iceberg metadata for them, and Snowflake reads them through the OneLake Iceberg REST catalog as the catalog-linked database `FABRIC_OPS`. There, Fabric owns the tables and Snowflake only reads them.
 
+### Check it from Snowflake
+
+One query lists the Iceberg tables of both Snowflake databases, with who writes them, their source format and where their files sit in OneLake. `->>` is the Snowflake flow operator: it runs `SHOW ICEBERG TABLES`, then the `SELECT` on its result (`$1`).
+
+```sql
+-- STATION vs FABRIC_OPS: who writes each Iceberg table, in which format, and where its files sit in OneLake
+SHOW ICEBERG TABLES IN ACCOUNT
+->> SELECT
+      "database_name"                                                   AS snowflake_db,
+      "schema_name" || '.' || "name"                                    AS table_name,
+      "iceberg_table_type"                                              AS iceberg_type,
+      IFF("catalog_name" = 'SNOWFLAKE', 'Snowflake', 'Fabric (Spark)')  AS writer,
+      IFF("catalog_name" = 'SNOWFLAKE', 'ICEBERG',
+          TRY_PARSE_JSON(TRY_PARSE_JSON(TRY_PARSE_JSON("auto_refresh_status"):currentSnapshotSummary::STRING)
+                         :XTABLE_METADATA::STRING):sourceTableFormat::STRING) AS source_format,
+      "catalog_name"                                                    AS iceberg_catalog,
+      COALESCE(NULLIF("external_volume_name", '<invalid>'), 'none, OneLake vends the credentials') AS external_volume,
+      IFF("catalog_name" = 'SNOWFLAKE', 'SnowflakeVolume/' || "base_location",
+          REGEXP_SUBSTR(TRY_PARSE_JSON("auto_refresh_status"):currentMetadataFile::STRING, '/Tables/.*')) AS path_in_onelake
+    FROM $1
+    WHERE "database_name" IN ('STATION', 'FABRIC_OPS')
+    ORDER BY snowflake_db DESC, table_name;
+```
+
+Result on 30 November 2026:
+
+| snowflake_db | table_name | iceberg_type | writer | source_format | iceberg_catalog | external_volume | path_in_onelake |
+|---|---|---|---|---|---|---|---|
+| STATION | PUBLIC.CUSTOMERS | MANAGED | Snowflake | ICEBERG | SNOWFLAKE | STATION_VOL | `SnowflakeVolume/STATION/PUBLIC/CUSTOMERS.<suffix>/` |
+| STATION | PUBLIC.PASS_SALES | MANAGED | Snowflake | ICEBERG | SNOWFLAKE | STATION_VOL | `SnowflakeVolume/STATION/PUBLIC/PASS_SALES.<suffix>/` |
+| STATION | PUBLIC.PROMOTIONS | MANAGED | Snowflake | ICEBERG | SNOWFLAKE | STATION_VOL | `SnowflakeVolume/STATION/PUBLIC/PROMOTIONS.<suffix>/` |
+| STATION | PUBLIC.REVIEWS | MANAGED | Snowflake | ICEBERG | SNOWFLAKE | STATION_VOL | `SnowflakeVolume/STATION/PUBLIC/REVIEWS.<suffix>/` |
+| STATION | PUBLIC.REVIEW_INSIGHTS | MANAGED | Snowflake | ICEBERG | SNOWFLAKE | STATION_VOL | `SnowflakeVolume/STATION/PUBLIC/REVIEW_INSIGHTS.<suffix>/` |
+| STATION | PUBLIC.SKI_PASSES | MANAGED | Snowflake | ICEBERG | SNOWFLAKE | STATION_VOL | `SnowflakeVolume/STATION/PUBLIC/SKI_PASSES.<suffix>/` |
+| FABRIC_OPS | dbo.calendar | UNMANAGED | Fabric (Spark) | DELTA | ONELAKE_LH_STATION | none, OneLake vends the credentials | `/Tables/dbo/calendar/metadata/v4.metadata.json` |
+| FABRIC_OPS | dbo.lift_scans | UNMANAGED | Fabric (Spark) | DELTA | ONELAKE_LH_STATION | none, OneLake vends the credentials | `/Tables/dbo/lift_scans/metadata/v6.metadata.json` |
+| FABRIC_OPS | dbo.lifts | UNMANAGED | Fabric (Spark) | DELTA | ONELAKE_LH_STATION | none, OneLake vends the credentials | `/Tables/dbo/lifts/metadata/v4.metadata.json` |
+| FABRIC_OPS | dbo.weather | UNMANAGED | Fabric (Spark) | DELTA | ONELAKE_LH_STATION | none, OneLake vends the credentials | `/Tables/dbo/weather/metadata/v4.metadata.json` |
+
+How to read it:
+
+- `MANAGED` means Snowflake owns the table and its Iceberg catalog (`SNOWFLAKE`). `UNMANAGED` means another catalog owns it, here the OneLake one, reached through the catalog integration `ONELAKE_LH_STATION`.
+- `source_format` comes from the Iceberg metadata itself: in each snapshot of a `FABRIC_OPS` table, OneLake records under `XTABLE_METADATA` that it converted the snapshot from a Delta table (`sourceTableFormat = DELTA`).
+- `STATION` writes through the external volume `STATION_VOL`, which points at the Snowflake database item. `FABRIC_OPS` has no external volume: with `ACCESS_DELEGATION_MODE = VENDED_CREDENTIALS`, OneLake hands Snowflake short-lived storage credentials along with each table.
+- The `STATION` paths are relative to the `SnowflakeVolume` folder of the item. Snowflake adds a random suffix to each table folder, replaced here by `<suffix>`. The `FABRIC_OPS` paths point to the current Iceberg metadata file, next to the Delta table in the `Tables/dbo` folder of the lakehouse. Its version number goes up each time Spark writes to the table.
+- `SHOW` alone runs without a warehouse, but the `SELECT` on top of it needs one: `COMPUTE_WH` resumes, then suspends again 60 seconds later.
+
 ## What act 3 returns
 
 Query 3 of [`sql/30_demo_act3.sql`](sql/30_demo_act3.sql) counts what skiers complain about, with the topic from `AI_CLASSIFY` and the sentiment from `AI_SENTIMENT`:
