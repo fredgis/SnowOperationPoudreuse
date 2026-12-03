@@ -12,7 +12,7 @@ const { W, H, M, C, NAMES, HAND, UI, UIS, MONO, ACT, textW, lineH, baseline, cap
 
 const OUT = path.join(__dirname, "..", "pitch", "Operation-Powder-Day-guide.pptx");
 const GEO = path.join(__dirname, "render", "guide", "geometry.json");
-const TOTAL = 13;
+const TOTAL = 14;
 const COVER = "image/jpeg;base64," + fs.readFileSync(path.join(__dirname, "booth", "cover.jpg")).toString("base64");
 const footer = p => kit.footer(p, NAMES.footer, TOTAL);
 
@@ -365,7 +365,50 @@ async function main() {
       "Re-run both scripts after any change: they also reset the demo.");
   }
 
-  // 13 ---------- Wrap-up
+  // 13 ---------- Costs between events: OneLake on demand (Microsoft Learn, On-demand billing preview, November 2026)
+  {
+    const p = page(), sk = p.sk;
+    header(p, "Costs between events · preview", "Pause closes OneLake, F0 keeps it open", C.soft);
+    const w = (W - 2 * M - 0.5) / 3, y = 1.8, h = 3.8, plain = { s: "AEB7BE", f: C.white, sw: 1.1 };
+    // the F0 card is the only colored one: it is the option to pick between events
+    const cols = [
+      { icon: fa.FaPause, color: C.warn, title: "Pause the capacity", titleColor: C.ink, sub: "What we do today", card: plain, rows: [
+        ["You pay", "Storage only, per GB"],
+        ["OneLake", "Closed: Snowflake can't write STATION or read FABRIC_OPS"],
+        ["How", "Azure portal » Fabric capacity » Pause"]] },
+      { icon: fa.FaCoins, color: C.fab, title: "Resize to F0", titleColor: C.fabDark, sub: "No provisioned CUs",
+        card: { s: C.fab, f: C.fabTint, shadow: C.fabShadow, sw: 1.5 }, rows: [
+        ["You pay", "Storage and the transactions actually made, no fixed price"],
+        ["OneLake", "Open, billed on demand: Snowflake keeps reading and writing"],
+        ["How", "Azure portal » Scale » Change size » F0, then back to F4 for the demo"]] },
+      { icon: fa.FaSlidersH, color: C.soft, title: "F4 + OneLake on demand", titleColor: C.ink, sub: "Hybrid capacity", card: plain, rows: [
+        ["You pay", "The F4, plus OneLake operations on their own meter"],
+        ["OneLake", "Open, and its reads and writes stop using the F4's CUs"],
+        ["How", "Admin portal » Capacity settings » On-demand billing » OneLake"]] },
+    ];
+    cols.forEach((c, i) => {
+      const x = M + i * (w + 0.25);
+      sk.card(x, y, w, h, c.card);
+      cardHeader(p, x, y, w, c.icon, c.color, c.title, c.titleColor, c.sub);
+      c.rows.forEach(([label, value], r) => {
+        const ry = y + 1.12 + r * 0.86;
+        if (r > 0) sk.line(x + 0.3, ry - 0.08, x + w - 0.3, ry - 0.08, { s: C.line, sw: 0.9, rough: 0.4 });
+        p.text(x + 0.3, ry, w - 0.6, 0.26, label, { face: UIS, size: 11.5, color: C.soft });
+        p.text(x + 0.3, ry + 0.25, w - 0.6, 0.5, value, { face: UI, size: 12.5, color: C.ink });
+      });
+    });
+    highlightLine(p, 5.85, "OneLake on demand (East US 2): 10,000 reads of 4 MB ≈ $0.005  ·  10,000 writes ≈ $0.08", 14);
+    p.text(M, 6.35, W - 2 * M, 0.3, "Preview  ·  needs on-demand quota in the region, which can default to 0  ·  Spark on F0 has its own on-demand billing",
+      { face: UI, size: 11.5, color: "52616D" });
+    footer(p);
+    await p.finish("Use this slide when someone asks what it costs to keep the setup running, or whether a Snowflake customer has to buy a Fabric capacity to keep Iceberg tables in OneLake.\n" +
+      "Pausing the capacity stops the compute bill, but OneLake then rejects every transaction: Snowflake can no longer write STATION or read FABRIC_OPS.\n" +
+      "F0 (preview) has no provisioned CUs and no fixed price. OneLake is billed per GB and per transaction, so Snowflake keeps working. The rest of the demo (Spark, SQL endpoint, Power BI, data agent) was only tested on the F4, so resize back before going live.\n" +
+      "The hybrid option keeps the F4 and moves OneLake reads and writes to their own meter, with a spend limit in CU hours over a rolling 24 hours. Snowflake traffic then cannot slow down the report.\n" +
+      "Not tested on our environment yet. Sources: Microsoft Learn, On-demand billing (preview) and OneLake consumption, November 2026.");
+  }
+
+  // 14 ---------- Wrap-up
   {
     const p = page(), sk = p.sk;
     header(p, "Wrap-up", "What to remember", C.soft);

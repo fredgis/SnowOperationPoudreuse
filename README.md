@@ -31,7 +31,7 @@ Two decks and a short pitch go with the demo. A script generates both decks in t
 
 | File | What it is |
 |---|---|
-| [`pitch/Operation-Powder-Day-guide.pptx`](pitch/Operation-Powder-Day-guide.pptx) | Presenter guide, 13 slides with speaker notes: what to click, what to say, what to expect, plan B |
+| [`pitch/Operation-Powder-Day-guide.pptx`](pitch/Operation-Powder-Day-guide.pptx) | Presenter guide, 14 slides with speaker notes: what to click, what to say, what to expect, plan B |
 | [`pitch/Operation-Powder-Day-loop.ppsx`](pitch/Operation-Powder-Day-loop.ppsx) | Booth loop, 7 slides that play on their own. The `.pptx` next to it is for edits and the `.mp4` is for a TV |
 | [`pitch/Operation-Powder-Day-pitch-en.md`](pitch/Operation-Powder-Day-pitch-en.md) | Mini pitch: the story in 30 seconds and a hook for each act. Also [in French](pitch/Operation-Powder-Day-pitch-fr.md) |
 | [`pitch/Operation-Powder-Day-pitch-en.pdf`](pitch/Operation-Powder-Day-pitch-en.pdf) | The same mini pitch as a 4-page PDF to share, with the act images and the links. Also [in French](pitch/Operation-Powder-Day-pitch-fr.pdf) |
@@ -323,6 +323,7 @@ One-time setup already done (steps 4, 5 and 8 of [INSTALL.md](INSTALL.md)): role
 ## Costs
 
 - Fabric F4 capacity in Sweden Central: about €0.68 per hour. Pause it between rehearsals (Azure portal). There is no mirroring in this demo, so nothing needs re-seeding after a restart.
+- A paused capacity also closes OneLake: Snowflake can no longer write `STATION` or read `FABRIC_OPS`. To keep OneLake open between events, resize the capacity to F0 instead (on-demand billing, in preview): no fixed price, only storage and transactions. Slide 13 of the presenter guide compares the options. Not tested on this environment yet.
 - Snowflake: trial account with $400 of credits, 30 days from 2026-11-27. A credit card is on file because Cortex AI needs one on a trial account. Usage still draws on the free credits first, and the card is charged only once they run out or after the trial ends on 2026-12-27.
 - So far the whole project has used about 2.7 credits (about $6.50): 2.45 for warehouses and 0.23 for the Cortex AI functions, which includes scoring the 400 reviews several times.
 - Snowflake compute: `COMPUTE_WH` (X-Small) suspends itself after 60 s without queries. Nothing needs stopping by hand. The Fabric item `STATION` checks the Snowflake metadata every 5 minutes with `SHOW ICEBERG TABLES`, which runs in the cloud services layer and does not wake the warehouse.
